@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-01T17:45:00.000Z" agent="GiaPhaSo-Architect" version="24.7.17">
+  <diagram name="RP-OP-to-MFO-Unified-E2E-V2.1-FROZEN" id="unified-e2e-bpmn-v21-frozen">
+    <mxGraphModel dx="1820" dy="1180" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2060" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- MASTER POOL -->
+        <mxCell id="pool_master" value="LUỒNG NGHIỆP VỤ &amp; KIẾN TRÚC KỸ THUẬT HỢP NHẤT E2E: RP &amp; OP (RAP + BUAD) -&gt; MFO SINGLE 5L PIPELINE (V2.1 FROZEN)" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;horizontal=0;startSize=40;horizontalStack=0;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="2000" height="1120" as="geometry" />
+        </mxCell>
+
+        <!-- LANE 1: GUEST / EU (NGƯỜI DÙNG CUỐI) -->
+        <mxCell id="lane_eu" value="1. GUEST / EU&#xa;(Người khai báo &amp;&#xa;Thành viên)" style="swimlane;startSize=150;horizontal=0;fillColor=#ffffff;strokeColor=#94a3b8;fontStyle=1;fontSize=12;" vertex="1" parent="pool_master">
+          <mxGeometry x="40" y="0" width="1960" height="270" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ev_start" value="Start" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=2;fontStyle=1;" vertex="1" parent="lane_eu">
+          <mxGeometry x="170" y="105" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gw_entry_type" value="Loại đối tượng&#xa;đăng ký?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontStyle=1;fontSize=11;" vertex="1" parent="lane_eu">
+          <mxGeometry x="255" y="90" width="85" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act_em_lookup" value="Nhận diện EM trên Sổ Họ&#xa;(BUAD: Bản thân -&gt; Cha/Mẹ -&gt; Ông/Bà)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontSize=11;" vertex="1" parent="lane_eu">
+          <mxGeometry x="380" y="30" width="165" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act_no_em" value="Chưa có trên Sổ Họ (No EM)&#xa;(Gia nhập mới / Lập họ mới)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontSize=11;" vertex="1" parent="lane_eu">
+          <mxGeometry x="380" y="170" width="165" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act_rules_agree" value="Đọc &amp; Cam kết Quy chế chung&#xa;+ Nội quy dòng họ (Snapshot)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;fontSize=11;" vertex="1" parent="lane_eu">
+          <mxGeometry x="580" y="95" width="150" height="65" as="geometry" />
+        </mxCell>
+
+        <UserObject label="Khai báo RAP &amp;&#xa;Standard Profile&#xa;(SP-CORE + SP-EXTENDED)" note="REGISTER APPLICATION FORM (RAP) &amp; STANDARD PROFILE PHÂN TẦNG (V2.1 FROZEN):&#xa;1. Standard Profile (SP):&#xa;- SP-CORE (5 trường bắt buộc tối thiểu ở RAP): Họ tên khai sinh, Giới tính, Năm sinh, Tình trạng sống/mất, Tên Cha hoặc Mẹ.&#xa;- SP-EXTENDED (Mở rộng tùy chọn ở RAP, bắt buộc trước khi ghi sổ Cửa 2): Tên tự/hiệu, Ngày/Tháng sinh âm lịch, Quê quán, Nơi ở hiện tại, MXH, Nguồn sử liệu.&#xa;&#xa;2. Cấu trúc SSOT lưu ngay khi submit RAP (onboarding_cases.metadata.rap_seed):&#xa;- rap_version: '2.1', intent: 'CLAN_JOIN | CLAN_SETUP', needs_unanchored_grant, anchor_discovery_status: 'KNOWN_EP | UNKNOWN_EP | null', sp_core, sp_extended." id="act_rap_form">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;strokeWidth=2;fontStyle=1;fontSize=11;" vertex="1" parent="lane_eu">
+            <mxGeometry x="760" y="90" width="165" height="75" as="geometry" />
+          </mxCell>
+        </UserObject>
+
+        <UserObject label="Xưởng Biên tập Cây 5L (OpMfoPlanPage)&#xa;1. EP_LOCKED: Top-down từ Line 0 EP&#xa;2. UN_EP: Top-down từ Line 0 Prefill&#xa;3. CLAN_SETUP: Tự do 2 chiều (&lt;= 5 đời)" note="MỞ XƯỞNG BIÊN TẬP MFO (V2.1 FROZEN):&#xa;- Khi EU mở OpMfoPlanPage.jsx, FE gọi GET /api/mfo/plans/seed-context.&#xa;- Tự động chọn mode, khóa/điền sẵn Line 0 (line0Prefill) và nguồn sử liệu (source_citation).&#xa;- Khi EU lưu/submit lô đầu tiên: BE chạy Atomic SQL Update trên onboarding_cases.metadata.rap_seed (consumed_by_proposal_id + consumed_at, kiểm tra rowCount === 1). Nếu rowCount === 0 (đã tiêu thụ trước đó), ghi log cảnh báo và vẫn tạo lô theo luồng thông thường." id="act_mfo_builder">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2fe;strokeColor=#0284c7;strokeWidth=2;fontSize=11;" vertex="1" parent="lane_eu">
+            <mxGeometry x="1235" y="75" width="245" height="95" as="geometry" />
+          </mxCell>
+        </UserObject>
+
+        <mxCell id="act_eu_concretize" value="Bổ sung 100% SP-EXTENDED&#xa;+ Đối chiếu Member Reuse Alert&#xa;(Tứ giác: Tên + Năm sinh + Cha/Vợ + Chi/Quê)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2fe;strokeColor=#0284c7;fontSize=11;" vertex="1" parent="lane_eu">
+          <mxGeometry x="1530" y="185" width="235" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- LANE 2: SYSTEM DEDUPLICATION & SEED ENGINE -->
+        <mxCell id="lane_sys_engine" value="2. HỆ THỐNG&#xa;(Deduplication Engine&#xa;&amp; RAP Seed SSOT)" style="swimlane;startSize=150;horizontal=0;fillColor=#f8fafc;strokeColor=#94a3b8;fontStyle=1;fontSize=12;" vertex="1" parent="pool_master">
+          <mxGeometry x="40" y="270" width="1960" height="210" as="geometry" />
+        </mxCell>
+
+        <UserObject label="Lưu SSOT rap_seed &amp;&#xa;Multi-Signal Deduplication&#xa;(Chấm điểm trùng EU &amp; Member)" note="LƯU RAP_SEED &amp; DEDUPLICATION (V2.1 FROZEN):&#xa;1. Lưu ngay onboarding_cases.metadata.rap_seed (rap_version: '2.1') ngay khi EU nộp RAP.&#xa;2. Deduplication đa tín hiệu (deduplication.service.js):&#xa;- Tầng 1: Khớp chính xác Phone (E.164) hoặc Email -&gt; Mời đăng nhập &amp; dùng luồng Multi-Home.&#xa;- Tầng 2: Khóa EM đã có chủ quản (Claimed Profile Lock).&#xa;- Tầng 3: Chấm điểm tương đồng (Tên +40, Năm sinh +25, Tên Cha/Mẹ +25, Quê quán +10). Nếu &gt;= 75 điểm -&gt; Chặn HTTP 422 lúc duyệt nếu Admin chưa truyền confirmDistinctPerson = true." id="act_dedup_check">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#7e22ce;strokeWidth=2;fontSize=11;" vertex="1" parent="lane_sys_engine">
+            <mxGeometry x="750" y="65" width="185" height="75" as="geometry" />
+          </mxCell>
+        </UserObject>
+
+        <mxCell id="gw_dedup_hit" value="Trùng EU&#xa;tuyệt đối?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#7e22ce;fontStyle=1;fontSize=11;" vertex="1" parent="lane_sys_engine">
+          <mxGeometry x="965" y="62" width="80" height="80" as="geometry" />
+        </mxCell>
+
+        <UserObject label="API GET /plans/seed-context&#xa;&amp; One-Time Atomic Consumption&#xa;(ENABLE_MFO_RAP_SEED Flag)" note="SEED CONTEXT &amp; ONE-TIME CONSUMPTION (V2.1 FROZEN):&#xa;1. Feature Flag: Nếu ENABLE_MFO_RAP_SEED = false hoặc case cũ không có rap_seed -&gt; Fallback an toàn về mode: 'MANUAL', seedAvailable: false (Wave 1-4).&#xa;2. Nếu có rap_seed chưa tiêu thụ: Trả về mode (UN_EP | EP_LOCKED | CLAN_SETUP), autoPassGate1, drawingDirection, line0Prefill.&#xa;3. One-Time Consumption: Atomic SQL UPDATE jsonb_set cập nhật đồng thời consumed_by_proposal_id và consumed_at WHERE consumed_by_proposal_id IS NULL. Kiểm tra rowCount === 1; nếu rowCount === 0 thì ghi log cảnh báo và vẫn tạo lô theo luồng thường." id="act_rap_seed_store">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=2;fontSize=11;" vertex="1" parent="lane_sys_engine">
+            <mxGeometry x="1235" y="62" width="245" height="80" as="geometry" />
+          </mxCell>
+        </UserObject>
+
+        <!-- LANE 3: GREETER / CLAN_ADMIN / SYSTEM_ADMIN (RP & OP APPROVAL) -->
+        <mxCell id="lane_greeter" value="3. GREETER &amp; ADMIN&#xa;(Thẩm định RP/OP &amp;&#xa;Pre-checked Grant)" style="swimlane;startSize=150;horizontal=0;fillColor=#fffbeb;strokeColor=#f59e0b;fontStyle=1;fontSize=12;" vertex="1" parent="pool_master">
+          <mxGeometry x="40" y="480" width="1960" height="200" as="geometry" />
+        </mxCell>
+
+        <UserObject label="Greeter / Admin Thẩm định RAP&#xa;- Khối Pre-checked Grant (tích sẵn nếu UNKNOWN_EP)&#xa;- Khóa duyệt nếu trùng &gt;= 75đ (cần confirmDistinctPerson)" note="THẨM ĐỊNH RP/OP &amp; PRE-CHECKED GRANT (V2.1 FROZEN):&#xa;- Nếu rap_seed.needs_unanchored_grant = true (hoặc UNKNOWN_EP): UI hiển thị khối Pre-checked Grant được tích sẵn, cho phép Admin bỏ tích nếu chỉ muốn duyệt vào họ thông thường.&#xa;- Nếu điểm trùng lặp &gt;= 75: UI khóa nút Phê duyệt cho đến khi Admin tích xác nhận đây là 2 người khác nhau trùng tên (confirmDistinctPerson = true -&gt; tránh lỗi HTTP 422)." id="act_greeter_review">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;" vertex="1" parent="lane_greeter">
+            <mxGeometry x="910" y="55" width="215" height="85" as="geometry" />
+          </mxCell>
+        </UserObject>
+
+        <mxCell id="gw_rpop_decision" value="Kết quả&#xa;Duyệt RP/OP?" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#b45309;fillColor=#fde68a;fontStyle=1;fontSize=11;" vertex="1" parent="lane_greeter">
+          <mxGeometry x="1150" y="57" width="85" height="80" as="geometry" />
+        </mxCell>
+
+        <UserObject label="DB Transaction Duyệt (DA_DUYET):&#xa;- Cấp UNANCHORED_GRANT (nếu Admin giữ tích)&#xa;- Ghi source_onboarding_case_id vào user_member_links&#xa;- Mở Sandbox (Clan-setup) / Khóa Line 0 (EP)" note="ATOMIC DB TRANSACTION KHI DUYỆT RP/OP (V2.1 FROZEN):&#xa;- Toàn bộ thao tác chuyển trạng thái DA_DUYET, cấp UNANCHORED_GRANT (nếu Admin chấp thuận) và ghi source_onboarding_case_id vào user_member_links.metadata được bọc trong 1 DB Transaction duy nhất (cùng thành công hoặc cùng rollback toàn bộ)." id="act_grant_activation">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=2;fontStyle=1;fontSize=11;" vertex="1" parent="lane_greeter">
+            <mxGeometry x="1265" y="55" width="255" height="85" as="geometry" />
+          </mxCell>
+        </UserObject>
+
+        <!-- LANE 4: CỬA 1 (ELDER / TRƯỞNG CHI) -->
+        <mxCell id="lane_gate1" value="4. CỬA 1: ELDER /&#xa;TRƯỞNG CHI&#xa;(Thẩm định Khung 5L)" style="swimlane;startSize=150;horizontal=0;fillColor=#fefce8;strokeColor=#eab308;fontStyle=1;fontSize=12;" vertex="1" parent="pool_master">
+          <mxGeometry x="40" y="680" width="1960" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gw_clan_setup_check" value="Là luồng&#xa;CLAN_SETUP?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontStyle=1;fontSize=11;" vertex="1" parent="lane_gate1">
+          <mxGeometry x="1235" y="55" width="90" height="80" as="geometry" />
+        </mxCell>
+
+        <UserObject label="Auto-Pass Cửa 1 (CLAN_SETUP)&#xa;- Chạy Early Cycle Check &amp; depth &lt;= 5&#xa;- Tự động đặt plan_ok = true -&gt; Cửa 2" note="AUTO-PASS GATE 1 (V2.1 FROZEN):&#xa;- Áp dụng riêng cho lot_mode = CLAN_SETUP.&#xa;- Hệ thống vẫn bắt buộc chạy kiểm tra Early Cycle Check (DFS chống vòng lặp) và giới hạn độ sâu &lt;= 5 đời trước khi tự động đặt plan_ok = true để chuyển thẳng sang Cửa 2." id="act_auto_pass_g1">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#7c3aed;strokeWidth=2;fontStyle=1;fontSize=11;" vertex="1" parent="lane_gate1">
+            <mxGeometry x="1365" y="15" width="220" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+
+        <mxCell id="act_gate1_review" value="Cửa 1: Thẩm định Thế thứ 5L&#xa;- Với UN-EP: Đề xuất Dotted Box (proposedAnchor)&#xa;  + Chạy Early DFS Cycle Check" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;" vertex="1" parent="lane_gate1">
+          <mxGeometry x="1365" y="100" width="220" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gw_ep_ready" value="EP Ready &amp;&#xa;Đủ 100% SP?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#b45309;fontStyle=1;fontSize=11;" vertex="1" parent="lane_gate1">
+          <mxGeometry x="1635" y="92" width="90" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- LANE 5: CỬA 2 (CLAN_ADMIN) & CÂY CHÍNH SSOT -->
+        <mxCell id="lane_gate2" value="5. CỬA 2: CLAN_ADMIN&#xa;&amp; CÂY CHÍNH SSOT&#xa;(Ghi sổ Chính thức)" style="swimlane;startSize=150;horizontal=0;fillColor=#eff6ff;strokeColor=#2563eb;fontStyle=1;fontSize=12;" vertex="1" parent="pool_master">
+          <mxGeometry x="40" y="870" width="1960" height="250" as="geometry" />
+        </mxCell>
+
+        <UserObject label="Cửa 2: Phê duyệt &amp; Ghi sổ Cây Chính&#xa;- Kiểm tra 100% nút đủ SP &amp; Cờ Reuse EM&#xa;- Chốt Solid Box (resolvedAnchorMemberId)&#xa;- Giải trình &gt;= 15 ký tự nếu đổi đề xuất Cửa 1&#xa;- Gộp Entity Resolution nếu SAME_PERSON" note="CỬA 2 &amp; API RETURN-TO-GATE1 (V2.1 FROZEN):&#xa;- Nếu UN-EP chưa chốt được điểm neo (EP Ready = No), Admin có thể gọi POST /api/mfo/plans/:id/result/return-to-gate1 (Guard: trạng thái UNDER_REVIEW, plan_ok = true, chưa result_ok; quyền CLAN_ADMIN / SYSTEM_ADMIN).&#xa;- Hệ thống đặt lại plan_ok = false, chuyển về hàng đợi Cửa 1, ghi lý do và giữ nguyên proposed_anchor_member_id của Dotted Box để Cửa 1 xem lại." id="act_gate2_commit">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;strokeWidth=2;fontStyle=1;fontSize=11;" vertex="1" parent="lane_gate2">
+            <mxGeometry x="1350" y="35" width="260" height="105" as="geometry" />
+          </mxCell>
+        </UserObject>
+
+        <mxCell id="gw_gate2_ok" value="Quyết định&#xa;Cửa 2?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#bfdbfe;strokeColor=#1d4ed8;fontStyle=1;fontSize=11;" vertex="1" parent="lane_gate2">
+          <mxGeometry x="1660" y="47" width="85" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act_notify_all" value="Thông báo Kết quả &amp; Ghi Nhật ký Kiểm toán (Audit Log / Ledger)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;fontStyle=1;fontSize=11;" vertex="1" parent="lane_gate2">
+          <mxGeometry x="760" y="185" width="850" height="42" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ev_stop" value="Stop" style="ellipse;shape=doubleEllipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=3;fontStyle=1;" vertex="1" parent="lane_gate2">
+          <mxGeometry x="1840" y="65" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- EDGES / CONNECTORS -->
+        <mxCell id="e1" edge="1" parent="lane_eu" source="ev_start" target="gw_entry_type"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" value="Có trên sổ" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="lane_eu" source="gw_entry_type" target="act_em_lookup"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" value="Chưa có" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="lane_eu" source="gw_entry_type" target="act_no_em"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="lane_eu" source="act_em_lookup" target="act_rules_agree"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="lane_eu" source="act_no_em" target="act_rules_agree"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" edge="1" parent="lane_eu" source="act_rules_agree" target="act_rap_form"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e7" value="Submit RAP (Lưu rap_seed)" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="pool_master" source="act_rap_form" target="act_dedup_check"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" edge="1" parent="lane_sys_engine" source="act_dedup_check" target="gw_dedup_hit"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e9" value="Trùng EU (Mời Login Multi-Home)" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="pool_master" source="gw_dedup_hit" target="act_notify_all">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1045" y="455" />
+              <mxPoint x="860" y="455" />
+              <mxPoint x="860" y="1055" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e10" value="Hợp lệ / Nghi trùng (&gt;=75đ)" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="pool_master" source="gw_dedup_hit" target="act_greeter_review"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" edge="1" parent="lane_greeter" source="act_greeter_review" target="gw_rpop_decision"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e12" value="Trả sửa (Needs Revision)" style="edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" parent="pool_master" source="gw_rpop_decision" target="act_rap_form">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1232" y="500" />
+              <mxPoint x="895" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e13" value="Vi phạm / Từ chối" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="pool_master" source="gw_rpop_decision" target="act_notify_all">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1232" y="655" />
+              <mxPoint x="1140" y="655" />
+              <mxPoint x="1140" y="1055" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e14" value="Duyệt (DA_DUYET)" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="lane_greeter" source="gw_rpop_decision" target="act_grant_activation"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e15" value="Gắn source_onboarding_case_id" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="pool_master" source="act_grant_activation" target="act_rap_seed_store"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e16" value="GET /plans/seed-context &amp; Tiêu thụ 1 lần" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="pool_master" source="act_rap_seed_store" target="act_mfo_builder"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e17" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="pool_master" source="act_mfo_builder" target="gw_clan_setup_check"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e18a" value="Yes (CLAN_SETUP)" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="lane_gate1" source="gw_clan_setup_check" target="act_auto_pass_g1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e18b" value="Auto-Pass Cửa 1 -&gt; Cửa 2" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="pool_master" source="act_auto_pass_g1" target="act_gate2_commit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1650" y="725" />
+              <mxPoint x="1650" y="885" />
+              <mxPoint x="1500" y="885" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e19" value="No (EP / UN-EP)" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="lane_gate1" source="gw_clan_setup_check" target="act_gate1_review"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e20" edge="1" parent="lane_gate1" source="act_gate1_review" target="gw_ep_ready"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e21" value="Chưa đủ SP" style="edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" parent="pool_master" source="gw_ep_ready" target="act_eu_concretize">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Tách luồng Nộp Cửa 2 (x = 1855) và Trả về Cửa 1 (x = 1945) để không chồng chéo -->
+        <mxCell id="e22" value="Nộp Cửa 2" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="pool_master" source="act_eu_concretize" target="act_gate2_commit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1855" y="217" />
+              <mxPoint x="1855" y="925" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e23" value="Đủ 100% SP (Auto-Advance)" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="pool_master" source="gw_ep_ready" target="act_gate2_commit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1720" y="880" />
+              <mxPoint x="1550" y="880" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e24" edge="1" parent="lane_gate2" source="act_gate2_commit" target="gw_gate2_ok"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e24b" value="POST /result/return-to-gate1&#xa;(Chưa chốt EP)" style="edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#dc2626;fontColor=#dc2626;" edge="1" parent="pool_master" source="gw_gate2_ok" target="act_gate1_review">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1742" y="1030" />
+              <mxPoint x="1945" y="1030" />
+              <mxPoint x="1945" y="805" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e25" value="Duyệt &amp; Ghi sổ" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="lane_gate2" source="gw_gate2_ok" target="ev_stop"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e26" value="Ghi sổ / Từ chối" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="lane_gate2" source="gw_gate2_ok" target="act_notify_all"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e27" edge="1" parent="lane_gate2" source="act_notify_all" target="ev_stop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1865" y="206" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
