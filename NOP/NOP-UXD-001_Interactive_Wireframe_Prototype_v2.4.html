@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NOP-UXD-001 Interactive Wireframe Prototype v2.4 (NOP-AMEND-001 v3.1.2)</title>
+<style>
+  :root {
+    --primary: #1D4ED8;
+    --primary-dark: #1E3A8A;
+    --emerald: #047857;
+    --emerald-bg: #DCFCE7;
+    --amber: #D97706;
+    --amber-bg: #FEF3C7;
+    --locked-bg: #F1F5F9;
+    --text-main: #0F172A;
+    --text-muted: #475569;
+    --border: #CBD5E1;
+    --bg-page: #F8FAFC;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .topbar-sim {
+    background: #0F172A;
+    color: #F8FAFC;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 3px solid var(--primary);
+  }
+  .topbar-sim .badge {
+    background: #1E3A8A;
+    color: #DBEAFE;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .mode-switcher {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mode-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 2px solid #475569;
+    background: #1E293B;
+    color: #F8FAFC;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: #1D4ED8;
+    border-color: #93C5FD;
+    color: #FFFFFF;
+  }
+  .shell {
+    max-width: 520px;
+    margin: 20px auto 48px;
+    padding: 0 14px;
+  }
+  @media (min-width: 768px) {
+    .shell { max-width: 780px; }
+  }
+  .std-nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0 14px;
+  }
+  .btn-secondary {
+    min-height: 52px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 2px solid #64748B;
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-exit {
+    min-height: 52px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 2px solid #FCA5A5;
+    background: #FEF2F2;
+    color: #991B1B;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .pill {
+    display: inline-block;
+    background: #DBEAFE;
+    color: var(--primary-dark);
+    font-weight: 800;
+    font-size: 17px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 23px;
+    line-height: 1.3;
+    margin: 6px 0 12px;
+    font-weight: 900;
+  }
+  h2 {
+    font-size: 20px;
+    line-height: 1.35;
+    margin: 0 0 10px;
+    font-weight: 800;
+  }
+  .voice-btn {
+    min-height: 52px;
+    width: 100%;
+    border-radius: 14px;
+    border: 2px solid #F59E0B;
+    background: #FFFBEB;
+    color: #78350F;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .option-card {
+    width: 100%;
+    min-height: 62px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 2px solid #94A3B8;
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .option-card.selected {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: #FFFFFF;
+  }
+  .option-card.locked {
+    background: var(--locked-bg);
+    border-color: #CBD5E1;
+    color: #64748B;
+    cursor: not-allowed;
+  }
+  .letter-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #0F172A;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .selected .letter-badge {
+    background: #FFFFFF;
+    color: var(--primary-dark);
+  }
+  .cta-primary {
+    min-height: 56px;
+    width: 100%;
+    border-radius: 16px;
+    border: none;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .cta-primary:disabled {
+    background: #CBD5E1;
+    color: #475569;
+    cursor: not-allowed;
+  }
+  .btn-draft {
+    min-height: 54px;
+    width: 100%;
+    border-radius: 14px;
+    border: 2px solid var(--primary);
+    background: #EFF6FF;
+    color: var(--primary-dark);
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-draft:disabled {
+    background: var(--locked-bg);
+    border-color: #CBD5E1;
+    color: #64748B;
+    cursor: not-allowed;
+  }
+  .locked-reason {
+    margin-top: 10px;
+    background: var(--amber-bg);
+    border: 2px solid #F59E0B;
+    color: #78350F;
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .eeu-verified-box {
+    background: var(--emerald-bg);
+    border: 2px solid #16A34A;
+    color: #14532D;
+    padding: 16px;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .gate-box {
+    background: #EFF6FF;
+    border: 2px solid var(--primary);
+    padding: 18px;
+    border-radius: 18px;
+  }
+  .field-label {
+    display: block;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 12px 0 6px;
+  }
+  .text-input {
+    width: 100%;
+    min-height: 54px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 2px solid #94A3B8;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .turnstile-mock {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 2px solid #94A3B8;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .turnstile-mock input {
+    width: 32px;
+    height: 32px;
+    accent-color: #16A34A;
+  }
+  .hidden { display: none !important; }
+  .kv-row {
+    padding: 8px 0;
+    border-bottom: 1px solid #E2E8F0;
+    font-size: 18px;
+  }
+  .kv-row:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<div class="topbar-sim">
+  <div>
+    <strong>WIREFRAME PROTOTYPE v2.4</strong>
+    <span class="badge">NOP-AMEND-001 (v3.1.2) — Mô hình 3 Nhánh Đầu vào (a / b / c)</span>
+  </div>
+  <div class="mode-switcher">
+    <button type="button" id="btnBranchA" class="mode-btn" onclick="selectBranch('A')">
+      Nhánh (a): EEU Login -> HeaderSwitcher
+    </button>
+    <button type="button" id="btnBranchB" class="mode-btn" onclick="selectBranch('B')">
+      Nhánh (b): Đăng ký ngay -> EEU dùng chung Account
+    </button>
+    <button type="button" id="btnBranchC" class="mode-btn active" onclick="selectBranch('C')">
+      Nhánh (c): Đăng ký ngay -> Tạo Account mới (Guest)
+    </button>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- Navigation Top -->
+  <div class="std-nav-bar">
+    <button type="button" class="btn-secondary" onclick="prevScreen()">← Quay lại</button>
+    <span id="stageIndicator" style="font-weight: 800; color: #1E3A8A; font-size: 17px;">Cổng vào /auth</span>
+    <button type="button" class="btn-exit" onclick="resetFlow()">✕ Thoát</button>
+  </div>
+
+  <!-- SCREEN 1: ENTRY (/auth hoặc HeaderSwitcher) -->
+  <div id="scr-entry" class="card">
+    <span class="pill" id="entryPill">Cổng LP (/auth) — Chưa đăng nhập</span>
+    <h1 id="entryTitle">Đăng nhập hoặc Đăng ký tham gia Gia Phả Số</h1>
+    <p id="entryDesc">
+      <strong>Nhánh (c):</strong> Bác bấm <em>"Đăng ký ngay"</em> để mở thẳng Pre-NOP Triage ở chế độ Phiên cục bộ (Local-Only), <strong>chưa ghi DB</strong> và dời xác thực chống bot sang chốt PR3-Gate cuối cùng.
+    </p>
+    <button type="button" class="cta-primary" id="btnEntryStart" onclick="goScreen('scr-prenop')">
+      Đăng ký ngay (Vào Pre-NOP Triage) →
+    </button>
+  </div>
+
+  <!-- SCREEN 2: Pre-NOP Triage (Nhận diện Nhánh a / b / c) -->
+  <div id="scr-prenop" class="card hidden">
+    <span class="pill">Pha PR2-A — Pre-NOP Triage &amp; Nhận diện Tài khoản</span>
+    <h1>Bác muốn sử dụng tài khoản nào để tham gia dòng họ?</h1>
+    <button type="button" class="voice-btn" onclick="alert('TTS: Bác muốn tạo tài khoản mới hay dùng chung tài khoản thành viên đã có sẵn trên hệ thống?')">
+      🔊 Nghe hướng dẫn
+    </button>
+
+    <!-- Chỉ hiện khi chưa đăng nhập (Nhánh b vs Nhánh c) -->
+    <div id="accountChoiceBlock" style="margin-top: 16px;">
+      <button type="button" id="optNewAccount" class="option-card selected" onclick="chooseAccountType('NEW')">
+        <span class="letter-badge">1</span>
+        <span>Tôi chưa có tài khoản (hoặc muốn tạo tài khoản &amp; mật khẩu mới) — Nhánh (c)</span>
+      </button>
+      <button type="button" id="optReuseEeu" class="option-card" onclick="chooseAccountType('REUSE_EEU')">
+        <span class="letter-badge">2</span>
+        <span>Tôi đã có tài khoản thành viên (EEU) và muốn dùng chung tài khoản đó — Nhánh (b)</span>
+      </button>
+    </div>
+
+    <!-- Khung hướng dẫn quay về Login khi chọn Nhánh (b) -->
+    <div id="branchBRedirectBox" class="locked-reason hidden" style="margin-top: 14px;">
+      <strong>🔐 Yêu cầu Đăng nhập Tài khoản Hiện có (Nhánh b):</strong><br />
+      Để bảo vệ tài khoản thành viên hiện tại của Bác và tránh tạo trùng tài khoản, mời Bác quay về trang <strong>Đăng nhập (/auth)</strong> bằng tài khoản đó. Sau khi đăng nhập xong, hệ thống sẽ đưa Bác quay lại làm tiếp và <strong>miễn xác thực lại ở bước cuối</strong>.
+      <div style="margin-top: 12px;">
+        <button type="button" class="cta-primary" onclick="simulateLoginFromBranchB()">
+          ← Quay về trang Đăng nhập (/auth) &amp; Tiếp tục
+        </button>
+      </div>
+    </div>
+
+    <!-- Thông báo đã xác thực nếu là Nhánh (a) -->
+    <div id="preNopEeuBox" class="eeu-verified-box hidden" style="margin-top: 14px;">
+      ✓ Đã nhận diện phiên đăng nhập thành viên EEU (Nhánh a từ HeaderSwitcher): Mở khóa chức năng Khai hộ (CTX-03), Gia nhập thêm họ khác (CTX-04) và miễn xác thực lại ở bước cuối.
+    </div>
+
+    <!-- Mục đích vào hệ thống & Quy chế -->
+    <div id="purposeAndTermsBlock" style="margin-top: 16px;">
+      <h2>Hôm nay Bác vào hệ thống để thực hiện việc gì ạ?</h2>
+      <button type="button" id="optJoin" class="option-card selected" onclick="selectPurpose('join')">
+        <span class="letter-badge">a</span>
+        <span>Tôi muốn xin gia nhập vào một dòng họ đã có trên hệ thống (CTX-01 / CTX-04)</span>
+      </button>
+      <button type="button" id="optSetup" class="option-card" onclick="selectPurpose('setup')">
+        <span class="letter-badge">b</span>
+        <span>Tôi muốn lập một cây gia phả hoàn toàn mới cho dòng họ của mình (CTX-05)</span>
+      </button>
+      <button type="button" id="optProxy" class="option-card locked" onclick="selectPurpose('proxy')">
+        <span class="letter-badge">c</span>
+        <span id="proxyLabel">Tôi khai hộ hồ sơ cho người thân cao tuổi (Chỉ mở khi đã đăng nhập EEU)</span>
+      </button>
+
+      <label style="display:flex; gap:12px; align-items:flex-start; background:#FEF3C7; border:2px solid #D97706; padding:14px; border-radius:14px; margin-top:14px; font-weight:700; cursor:pointer;">
+        <input type="checkbox" id="chkConsent" checked style="width:32px; height:32px; flex-shrink:0;" onchange="togglePreNopBtn()" />
+        <span>Bác xác nhận đã đọc Quy chế của hệ thống và xác nhận đã hiểu và cam kết tuân thủ vô điều kiện. *</span>
+      </label>
+
+      <div style="margin-top: 16px;">
+        <button type="button" id="btnToFtbd" class="cta-primary" onclick="goScreen('scr-ftbd')">
+          Bắt đầu thực hiện công việc (Sang FTBD) →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: FTBD Accordion -->
+  <div id="scr-ftbd" class="card hidden">
+    <span class="pill" id="ftbdCtxPill">Pha PR2-B — FTBD Accordion (CTX-01)</span>
+    <h1>Danh sách các mục cần thực hiện</h1>
+
+    <div id="ftbdEeuBanner" class="eeu-verified-box hidden" style="margin-bottom: 14px;">
+      ✓ Phiên thành viên EEU đã xác thực (Nhánh a): Kế thừa sẵn thông tin cá nhân và mở khóa nút Lưu bản nháp lên máy chủ ngay lập tức.
+    </div>
+
+    <div class="kv-row"><strong>Mục I. Dòng họ đích:</strong> Họ Nguyễn Văn - Chi Dương Nội</div>
+    <div class="kv-row"><strong>Mục II. Nhân thân chuẩn (SPF):</strong> Nguyễn Văn An (Sinh năm 1962)</div>
+    <div class="kv-row"><strong>Mục III. Tiền nhân &amp; Nối cây (ANC-3):</strong> Cha: Nguyễn Văn Bình</div>
+    <div class="kv-row"><strong>Mục IV. Liên hệ:</strong> Số điện thoại: 0912 345 678</div>
+
+    <div style="margin-top: 18px;">
+      <button type="button" id="btnSaveDraftFtbd" class="btn-draft" disabled onclick="alert('Đã lưu bản nháp lên bảng onboarding_cases (HTTP 200 OK - Single SPAF Guard Verified)!')">
+        💾 Lưu tạm tiến độ khai báo lên máy chủ
+      </button>
+      <div id="draftLockedExplain" class="locked-reason">
+        🔒 Chức năng lưu bản nháp lên máy chủ đang khóa vì Bác đang ở Nhánh (c) (chưa xác thực bảo mật). Dữ liệu hiện tại đã được giữ tạm an toàn trên trình duyệt (sessionStorage) và sẽ mở lưu máy chủ ở bước cuối.
+      </div>
+    </div>
+
+    <div style="margin-top: 16px;">
+      <button type="button" class="cta-primary" onclick="goScreen('scr-review')">
+        ✓ Lưu &amp; Sang việc tiếp theo (Rà soát PR3) →
+      </button>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: PR3 Review & PR3-Gate (Nhánh c vs Nhánh a) -->
+  <div id="scr-review" class="card hidden">
+    <span class="pill">Pha PR3 — Rà soát &amp; Chốt Xác thực</span>
+    <h1>Kiểm tra lại toàn bộ thông tin đã nhập</h1>
+    <button type="button" class="voice-btn" onclick="alert('TTS Read-Back: Bác đang rà soát hồ sơ xin gia nhập Họ Nguyễn Văn...')">
+      🔊 Nghe lại chi tiết kết quả đã nhập
+    </button>
+
+    <div style="margin: 16px 0; padding: 14px; background: #F8FAFC; border-radius: 14px; border: 1px solid #CBD5E1;">
+      <div class="kv-row"><strong>Dòng họ:</strong> Họ Nguyễn Văn - Chi Dương Nội</div>
+      <div class="kv-row"><strong>Họ và tên:</strong> Nguyễn Văn An</div>
+      <div class="kv-row"><strong>Số điện thoại:</strong> 0912 345 678</div>
+    </div>
+
+    <!-- KHỐI A: CHỈ HIỆN KHI LÀ NHÁNH (c) TẠO ACCOUNT/PWD MỚI -->
+    <div id="guestPr3Gate" class="gate-box">
+      <h2>🔐 Bước xác nhận bảo mật &amp; Tạo tài khoản mới (Chốt PR3-Gate)</h2>
+      <p style="margin: 4px 0 10px; color: #1E3A8A;">
+        Vì Bác chọn tạo tài khoản mới (Nhánh c), vui lòng đặt mật khẩu và tích xác nhận an toàn bên dưới để hệ thống khởi tạo tài khoản và ghi hồ sơ vào cơ sở dữ liệu:
+      </p>
+
+      <label class="field-label" for="inpPwd">Tạo mật khẩu đăng nhập mới *</label>
+      <input id="inpPwd" type="password" class="text-input" value="MatKhauAnToan@2026" placeholder="Nhập mật khẩu..." />
+
+      <!-- Honeypot field -->
+      <input type="text" name="hp_field" id="hpField" tabindex="-1" autocomplete="off" style="position:absolute; left:-9999px;" />
+
+      <label class="turnstile-mock" for="chkTurnstile">
+        <input type="checkbox" id="chkTurnstile" onchange="updateSubmitState()" />
+        <span>Tôi không phải là người máy (Cloudflare Turnstile + Anti-Bot LP) *</span>
+      </label>
+    </div>
+
+    <!-- KHỐI B: CHỈ HIỆN KHI LÀ NHÁNH (a) EEU ĐÃ LOGIN -->
+    <div id="eeuPr3Bypass" class="eeu-verified-box hidden">
+      ✓ Đã xác thực danh tính qua tài khoản thành viên hiện tại (EEU — Nhánh a).<br />
+      <span style="font-weight: 500;">
+        Hệ thống <strong>miễn xác thực lại danh tính</strong> và <strong>bỏ qua bước tạo mật khẩu / mã xác nhận OTP</strong>. Bác có thể bấm gửi hồ sơ xét duyệt ngay bên dưới.
+      </span>
+    </div>
+
+    <div style="margin-top: 18px;">
+      <button type="button" id="btnSubmitFinal" class="cta-primary" disabled onclick="goScreen('scr-done')">
+        Xác nhận &amp; Gửi hồ sơ duyệt
+      </button>
+      <div id="submitLockedReason" class="locked-reason">
+        🔒 Nút gửi hồ sơ đang tạm khóa: Bác vui lòng tích vào ô xác nhận an toàn (Turnstile) phía trên để hoàn tất.
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 5: PR4 Submitted -->
+  <div id="scr-done" class="card hidden" style="text-align: center; border-color: #16A34A;">
+    <div style="font-size: 48px;">✅</div>
+    <h1>Đã gửi hồ sơ thành công (Pha PR4)!</h1>
+    <p>
+      Hồ sơ SPAF v2.0-NOP đã vượt qua kiểm soát bảo mật &amp; Single SPAF Guard (INV-NOP-06) và được ghi nhận vào hàng đợi xét duyệt của Ban Quản trị dòng họ.
+    </p>
+    <button type="button" class="cta-primary" onclick="resetFlow()">Quay lại màn hình đầu Prototype</button>
+  </div>
+
+  <!-- Navigation Bottom -->
+  <div class="std-nav-bar">
+    <button type="button" class="btn-secondary" onclick="prevScreen()">← Quay lại</button>
+    <button type="button" class="btn-exit" onclick="resetFlow()">✕ Thoát</button>
+  </div>
+</div>
+
+<script>
+  let activeBranch = 'C'; // 'A' (EEU Login) | 'B' (Register -> Reuse EEU -> Login) | 'C' (Register -> New Account)
+  let currentScreen = 'scr-entry';
+  let purpose = 'join';
+
+  function selectBranch(branch) {
+    activeBranch = branch;
+    document.getElementById('btnBranchA').classList.toggle('active', branch === 'A');
+    document.getElementById('btnBranchB').classList.toggle('active', branch === 'B');
+    document.getElementById('btnBranchC').classList.toggle('active', branch === 'C');
+
+    const isEeu = branch === 'A';
+    document.getElementById('entryPill').textContent = isEeu
+      ? 'Default Tenant -> HeaderSwitcher (EEU đã Login)'
+      : 'Cổng LP (/auth) — Chưa đăng nhập';
+    document.getElementById('entryTitle').textContent = isEeu
+      ? 'Tham gia dòng họ mới / Khai hộ từ HeaderSwitcher'
+      : 'Đăng nhập hoặc Đăng ký tham gia Gia Phả Số';
+    document.getElementById('entryDesc').innerHTML = isEeu
+      ? '<strong>Nhánh (a):</strong> Bác đã đăng nhập vào Default Tenant và bấm mở NOP từ <em>HeaderSwitcher</em>. Hệ thống giữ nguyên phiên xác thực EEU, cho phép lưu nháp DB ngay và <strong>miễn xác thực lại ở PR3</strong>.'
+      : branch === 'B'
+        ? '<strong>Nhánh (b):</strong> Bác bấm <em>"Đăng ký ngay"</em> tại trang Login nhưng muốn dùng chung tài khoản EEU đã có. Pre-NOP sẽ nhận diện và mời Bác quay lại Login rồi tiếp tục.'
+        : '<strong>Nhánh (c):</strong> Bác bấm <em>"Đăng ký ngay"</em> tại trang Login để tạo tài khoản/mật khẩu mới. Hệ thống chạy Phiên cục bộ (Local-Only) và chốt xác thực tại <strong>PR3-Gate</strong>.';
+    document.getElementById('btnEntryStart').textContent = isEeu
+      ? 'Mở biểu mẫu gia nhập dòng họ (Pre-NOP) →'
+      : 'Đăng ký ngay (Vào Pre-NOP Triage) →';
+
+    // Pre-NOP UI
+    document.getElementById('accountChoiceBlock').classList.toggle('hidden', isEeu);
+    document.getElementById('preNopEeuBox').classList.toggle('hidden', !isEeu);
+    if (!isEeu) {
+      chooseAccountType(branch === 'B' ? 'REUSE_EEU' : 'NEW', true);
+    } else {
+      document.getElementById('branchBRedirectBox').classList.add('hidden');
+      document.getElementById('purposeAndTermsBlock').classList.remove('hidden');
+    }
+
+    // Proxy option lock/unlock
+    const optProxy = document.getElementById('optProxy');
+    const proxyLabel = document.getElementById('proxyLabel');
+    if (isEeu) {
+      optProxy.classList.remove('locked');
+      proxyLabel.textContent = 'Tôi khai hộ hồ sơ cho người thân cao tuổi (CTX-03 — Đã mở khóa cho EEU)';
+    } else {
+      optProxy.classList.add('locked');
+      proxyLabel.textContent = 'Tôi khai hộ hồ sơ cho người thân cao tuổi (Chỉ mở khi đã đăng nhập EEU)';
+      if (purpose === 'proxy') selectPurpose('join');
+    }
+
+    // FTBD & PR3 states
+    document.getElementById('ftbdEeuBanner').classList.toggle('hidden', !isEeu);
+    document.getElementById('btnSaveDraftFtbd').disabled = !isEeu;
+    document.getElementById('draftLockedExplain').classList.toggle('hidden', isEeu);
+
+    document.getElementById('guestPr3Gate').classList.toggle('hidden', isEeu);
+    document.getElementById('eeuPr3Bypass').classList.toggle('hidden', !isEeu);
+
+    updateContextPill();
+    updateSubmitState();
+  }
+
+  function chooseAccountType(type, skipSyncBranch) {
+    const isReuse = type === 'REUSE_EEU';
+    document.getElementById('optNewAccount').classList.toggle('selected', !isReuse);
+    document.getElementById('optReuseEeu').classList.toggle('selected', isReuse);
+    document.getElementById('branchBRedirectBox').classList.toggle('hidden', !isReuse);
+    document.getElementById('purposeAndTermsBlock').classList.toggle('hidden', isReuse);
+    if (!skipSyncBranch) {
+      activeBranch = isReuse ? 'B' : 'C';
+      document.getElementById('btnBranchB').classList.toggle('active', isReuse);
+      document.getElementById('btnBranchC').classList.toggle('active', !isReuse);
+    }
+  }
+
+  function simulateLoginFromBranchB() {
+    alert('Mô phỏng: Đã đăng nhập thành công tại /auth bằng tài khoản EEU hiện có! Hệ thống chuyển sang Nhánh (a) và miễn xác thực lại ở bước cuối.');
+    selectBranch('A');
+    goScreen('scr-prenop');
+  }
+
+  function selectPurpose(p) {
+    if (p === 'proxy' && activeBranch !== 'A') return;
+    purpose = p;
+    document.getElementById('optJoin').classList.toggle('selected', p === 'join');
+    document.getElementById('optSetup').classList.toggle('selected', p === 'setup');
+    document.getElementById('optProxy').classList.toggle('selected', p === 'proxy');
+    updateContextPill();
+  }
+
+  function updateContextPill() {
+    let ctx = 'CTX-01 (Gia nhập mới — Nhánh c)';
+    if (purpose === 'setup') ctx = activeBranch === 'A' ? 'CTX-05 (EEU Lập dòng họ mới — Nhánh a)' : 'CTX-05 (Sáng lập dòng họ mới — Nhánh c)';
+    else if (purpose === 'proxy') ctx = 'CTX-03 (EEU Khai hộ người thân — Nhánh a)';
+    else if (activeBranch === 'A') ctx = 'CTX-04 (EEU Xin gia nhập thêm dòng họ khác — Nhánh a)';
+    document.getElementById('ftbdCtxPill').textContent = 'Pha PR2-B — FTBD Accordion (' + ctx + ')';
+  }
+
+  function togglePreNopBtn() {
+    document.getElementById('btnToFtbd').disabled = !document.getElementById('chkConsent').checked;
+  }
+
+  function updateSubmitState() {
+    const isEeu = activeBranch === 'A';
+    const turnstileOk = document.getElementById('chkTurnstile').checked;
+    const canSubmit = isEeu || turnstileOk;
+    document.getElementById('btnSubmitFinal').disabled = !canSubmit;
+    document.getElementById('submitLockedReason').classList.toggle('hidden', canSubmit);
+  }
+
+  function goScreen(id) {
+    ['scr-entry', 'scr-prenop', 'scr-ftbd', 'scr-review', 'scr-done'].forEach(s => {
+      document.getElementById(s).classList.add('hidden');
+    });
+    document.getElementById(id).classList.remove('hidden');
+    currentScreen = id;
+    const labels = {
+      'scr-entry': activeBranch === 'A' ? 'HeaderSwitcher (EEU)' : 'Cổng LP (/auth)',
+      'scr-prenop': 'Pha PR2-A (Pre-NOP Triage)',
+      'scr-ftbd': 'Pha PR2-B (FTBD Accordion)',
+      'scr-review': activeBranch === 'A' ? 'Pha PR3 (Nhánh a: EEU Miễn xác thực lại)' : 'Pha PR3 (Nhánh c: Chốt PR3-Gate)',
+      'scr-done': 'Pha PR4 (Tiếp nhận hồ sơ)'
+    };
+    document.getElementById('stageIndicator').textContent = labels[id] || '';
+    updateSubmitState();
+  }
+
+  function prevScreen() {
+    const order = ['scr-entry', 'scr-prenop', 'scr-ftbd', 'scr-review', 'scr-done'];
+    const idx = order.indexOf(currentScreen);
+    if (idx > 0) goScreen(order[idx - 1]);
+  }
+
+  function resetFlow() {
+    document.getElementById('chkTurnstile').checked = false;
+    goScreen('scr-entry');
+  }
+</script>
+</body>
+</html>

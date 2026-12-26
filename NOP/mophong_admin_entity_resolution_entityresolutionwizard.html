@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng /admin/entity-resolution — EntityResolutionWizard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #E2E8F0;
+      color: #0F172A;
+    }
+    .phone-scroll::-webkit-scrollbar { width: 5px; }
+    .phone-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-6 antialiased">
+  <div class="hidden sm:flex items-center gap-2 mb-3 text-[14px] font-semibold text-slate-700">
+    <span class="w-2.5 h-2.5 rounded-full bg-indigo-700"></span>
+    <span>Mô phỏng <code>/admin/entity-resolution</code> (<code>EntityResolutionWizard.jsx v1.5.1</code>)</span>
+  </div>
+
+  <div class="relative w-[410px] h-[844px] max-w-full bg-[#F8FAFC] rounded-[36px] border-[10px] border-slate-900 shadow-2xl overflow-hidden flex flex-col">
+    <!-- Status bar -->
+    <div class="h-7 bg-white px-6 flex items-center justify-between text-[12px] font-bold text-slate-900 shrink-0">
+      <span>09:41</span>
+      <div class="w-20 h-4 bg-slate-900 rounded-full"></div>
+      <span>5G</span>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 shrink-0 space-y-2">
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          onclick="showToast('Quay lại /admin/approval')"
+          class="w-10 h-10 rounded-xl border border-slate-300 bg-white active:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer shrink-0"
+          aria-label="Quay lại"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-[18px] font-extrabold text-slate-900 leading-tight truncate">
+            Hợp nhất danh tính
+          </h1>
+          <p class="text-[13px] font-semibold text-indigo-700 truncate">
+            Entity Resolution Wizard · Cửa 1
+          </p>
+        </div>
+      </div>
+
+      <!-- URL Context Pill (tự gắn ngầm từ /admin/approval) -->
+      <div class="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-2 text-[12px] font-semibold text-indigo-900 break-all leading-relaxed">
+        <strong>Ngữ cảnh URL tự động:</strong><br />
+        <code>fromJoinRequest=HS-2026-089</code> · <code>sourceId=MEM_TMP_991</code> · <code>targetId=MEM_DB_204</code>
+      </div>
+    </header>
+
+    <!-- Scrollable Body -->
+    <div class="flex-1 overflow-y-auto phone-scroll px-3.5 py-3.5 space-y-3.5 pb-28">
+      <!-- Bước 1: Cặp ID đối chiếu -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[15px] font-extrabold text-slate-900">1. Cặp hồ sơ cần gộp</h2>
+          <span class="rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
+            Tự động điền sẵn
+          </span>
+        </div>
+        <div class="grid grid-cols-1 gap-2.5">
+          <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5">
+            <div class="text-[11px] font-extrabold text-blue-800 uppercase">Hồ sơ tạm (sourceId)</div>
+            <div class="text-[15px] font-bold text-slate-900">Đỗ Thị Mai (1988)</div>
+            <div class="text-[12px] font-medium text-slate-600">Chi 3 • Phú Xuyên, Hà Nội • Con ông Đỗ Trọng Nghê</div>
+          </div>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5">
+            <div class="text-[11px] font-extrabold text-emerald-800 uppercase">Hồ sơ gốc Cây Chính (targetId)</div>
+            <div class="text-[15px] font-bold text-slate-900">Đỗ Thị Mai (1988)</div>
+            <div class="text-[12px] font-medium text-slate-600">Chi 3 • Chưa gắn tài khoản • Đời thứ 13</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="runPreview()"
+          class="w-full min-h-[44px] rounded-xl bg-slate-900 active:bg-slate-800 text-white font-bold text-[14px] flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <span>Chạy xem trước kết quả gộp (usePreviewMerge)</span>
+        </button>
+      </section>
+
+      <!-- Bước 2: CollapsibleCard cảnh báo lệch đời & xung đột -->
+      <section id="preview-section" class="rounded-2xl border-2 border-amber-300 bg-amber-50/70 overflow-hidden shadow-sm">
+        <button
+          type="button"
+          onclick="toggleWarnings()"
+          class="w-full px-3.5 py-3 flex items-center justify-between text-left cursor-pointer"
+        >
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span class="text-[15px] font-extrabold text-amber-950">2. Cảnh báo lệch đời &amp; Xung đột</span>
+          </div>
+          <span id="warn-chevron" class="text-[13px] font-bold text-amber-900">Đóng lại ▲</span>
+        </button>
+        <div id="warn-body" class="px-3.5 pb-3.5 space-y-2.5 border-t border-amber-200/80 pt-2.5">
+          <div class="rounded-xl bg-white border border-emerald-200 p-2.5 text-[13px] font-semibold text-emerald-900">
+            ✓ <strong>Không lệch đời:</strong> Cả hai đều ở Đời thứ 13 — Chi 3.
+          </div>
+          <div class="rounded-xl bg-white border border-amber-200 p-2.5 text-[13px] text-amber-950 space-y-1">
+            <div class="font-extrabold">Danh sách xung đột cần lưu ý (ConflictCitationList):</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-[12.5px]">
+              <li><strong>Tên tự / tên húy:</strong> Source ghi <em>Không có</em>, Target ghi <em>Chưa ghi nhận</em>.</li>
+              <li><strong>Địa chỉ cư trú:</strong> Source có thêm địa chỉ Hà Đông (sẽ ưu tiên giữ giá trị đầy đủ hơn).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bước 3: Xác nhận Cửa 1 bắt buộc (GATE1_MIN_NOTE_LENGTH = 15) -->
+      <section class="rounded-2xl border-2 border-indigo-300 bg-white p-3.5 shadow-sm space-y-3">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-indigo-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <h2 class="text-[15px] font-extrabold text-slate-900">3. Xác nhận Cửa 1 (Bắt buộc)</h2>
+        </div>
+
+        <label class="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 cursor-pointer">
+          <input
+            id="gate1-checkbox"
+            type="checkbox"
+            onchange="updateMergeBtn()"
+            class="mt-0.5 w-5 h-5 rounded accent-indigo-700 cursor-pointer shrink-0"
+          />
+          <span class="text-[13.5px] font-semibold text-slate-800 leading-snug">
+            Tôi đã đối chiếu kỹ hai hồ sơ và xác nhận <strong>đây đúng là cùng một người</strong> trên Cây Chính.
+          </span>
+        </label>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="gate1-note" class="text-[13.5px] font-bold text-slate-900">
+              Ghi chú xác nhận Cửa 1 <span class="text-rose-600">*</span>
+            </label>
+            <span id="note-counter" class="text-[12px] font-bold text-rose-600">0/15 ký tự</span>
+          </div>
+          <textarea
+            id="gate1-note"
+            rows="3"
+            oninput="updateMergeBtn()"
+            placeholder="Nhập lý do hợp nhất (tối thiểu 15 ký tự theo GATE1_MIN_NOTE_LENGTH)..."
+            class="w-full rounded-xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none p-2.5 text-[14px] text-slate-900"
+          ></textarea>
+        </div>
+      </section>
+    </div>
+
+    <!-- StickyActionLayout Footer -->
+    <div class="absolute bottom-0 inset-x-0 bg-white border-t border-slate-200 px-3.5 py-3 pb-5 shadow-[0_-4px_12px_rgba(15,23,42,0.08)]">
+      <button
+        id="merge-btn"
+        type="button"
+        disabled
+        onclick="executeMerge()"
+        class="w-full min-h-[52px] rounded-xl bg-slate-300 text-slate-500 font-bold text-[16px] flex items-center justify-center gap-2 cursor-not-allowed transition"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+        </svg>
+        <span>Thực thi Gộp &amp; Quay lại duyệt</span>
+      </button>
+    </div>
+
+    <!-- Toast -->
+    <div
+      id="toast"
+      class="absolute top-20 inset-x-4 z-50 hidden bg-slate-900/95 text-white rounded-2xl px-4 py-3 text-[14px] font-semibold text-center shadow-xl"
+    ></div>
+  </div>
+
+  <script>
+    const MIN_LEN = 15;
+    let warnOpen = true;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function toggleWarnings() {
+      warnOpen = !warnOpen;
+      document.getElementById('warn-body').classList.toggle('hidden', !warnOpen);
+      document.getElementById('warn-chevron').textContent = warnOpen ? 'Đóng lại ▲' : 'Mở ra ▼';
+    }
+
+    function runPreview() {
+      showToast('Đã gọi usePreviewMerge — không lệch đời, có 2 xung đột nhẹ.');
+    }
+
+    function updateMergeBtn() {
+      const checked = document.getElementById('gate1-checkbox').checked;
+      const len = document.getElementById('gate1-note').value.trim().length;
+      const counter = document.getElementById('note-counter');
+      counter.textContent = `${len}/${MIN_LEN} ký tự`;
+      counter.className = len >= MIN_LEN ? 'text-[12px] font-bold text-emerald-700' : 'text-[12px] font-bold text-rose-600';
+
+      const ok = checked && len >= MIN_LEN;
+      const btn = document.getElementById('merge-btn');
+      btn.disabled = !ok;
+      btn.className = ok
+        ? 'w-full min-h-[52px] rounded-xl bg-indigo-700 active:bg-indigo-800 text-white font-bold text-[16px] flex items-center justify-center gap-2 cursor-pointer shadow-sm transition'
+        : 'w-full min-h-[52px] rounded-xl bg-slate-300 text-slate-500 font-bold text-[16px] flex items-center justify-center gap-2 cursor-not-allowed transition';
+    }
+
+    function executeMerge() {
+      showToast('useExecuteMerge thành công! Trả về mergedTargetId=MEM_DB_204 và quay lại /admin/approval.');
+    }
+  </script>
+</body>
+</html>
