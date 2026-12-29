@@ -7,6 +7,7 @@
 | Nguồn | `CM-Docs` `main` @ `b605160` ("WHOLE REVIEW") |
 | Chỉ mục & truy vết nguồn | [README.md](./README.md) |
 | Mô-đun chi tiết | [01 Vision](./01-VISION-AND-DOCTRINE.md) · [02 Business Process](./02-END-TO-END-BUSINESS-PROCESS.md) · [03 ANC & flow](./03-ANCHOR-LEVELS-AND-FLOW-MAPPING.md) · [04 Bất biến](./04-GOVERNANCE-INVARIANTS.md) · [05 Amendment](./05-FROZEN-AMENDMENTS-REGISTRY.md) · [06 Gaps](./06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md) · [07 BPM chi tiết & dữ liệu UI](./07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md) |
+| Báo cáo Bước 2 (Review BE/FE `cmcodes` @ `94079c1`) | [Gaps Analysis Report](./REPORTS/STEP2-GAPS-ANALYSIS-REPORT.md) · [Implementation Plan](./REPORTS/STEP2-IMPLEMENTATION-PLAN.md) |
 
 Tài liệu này đọc độc lập được. Mỗi mục ghi nguồn và liên kết tới mô-đun chi tiết. Khi nguồn mâu thuẫn, tài liệu ghi nhận Gap (mã `G-xx`) thay vì tự chọn phương án.
 
