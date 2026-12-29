@@ -6,7 +6,7 @@
 | Ngày | 2026-12-29 |
 | Nguồn | `CM-Docs` `main` @ `b605160` ("WHOLE REVIEW") |
 | Chỉ mục & truy vết nguồn | [README.md](./README.md) |
-| Mô-đun chi tiết | [01 Vision](./01-VISION-AND-DOCTRINE.md) · [02 Business Process](./02-END-TO-END-BUSINESS-PROCESS.md) · [03 ANC & flow](./03-ANCHOR-LEVELS-AND-FLOW-MAPPING.md) · [04 Bất biến](./04-GOVERNANCE-INVARIANTS.md) · [05 Amendment](./05-FROZEN-AMENDMENTS-REGISTRY.md) · [06 Gaps](./06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md) |
+| Mô-đun chi tiết | [01 Vision](./01-VISION-AND-DOCTRINE.md) · [02 Business Process](./02-END-TO-END-BUSINESS-PROCESS.md) · [03 ANC & flow](./03-ANCHOR-LEVELS-AND-FLOW-MAPPING.md) · [04 Bất biến](./04-GOVERNANCE-INVARIANTS.md) · [05 Amendment](./05-FROZEN-AMENDMENTS-REGISTRY.md) · [06 Gaps](./06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md) · [07 BPM chi tiết & dữ liệu UI](./07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md) |
 
 Tài liệu này đọc độc lập được. Mỗi mục ghi nguồn và liên kết tới mô-đun chi tiết. Khi nguồn mâu thuẫn, tài liệu ghi nhận Gap (mã `G-xx`) thay vì tự chọn phương án.
 
@@ -113,3 +113,12 @@ Mã lỗi cửa hứng: `INVALID_NOP_ANCHOR_LEVEL`, `GRANTED_GENERATION_REQUIRED
 | G-29 | Trung bình | `nopHandoff.service.js` mặc định `anchor_type = 'ANC-0'` trái Fail-Closed |
 
 Tổng cộng 29 gap được liệt kê trong [06](./06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md), mỗi gap có điểm cần kiểm tra ở Bước 2.
+
+## 7. BPM chi tiết và yêu cầu dữ liệu UI/UX ([07](./07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md))
+
+Tài liệu 07 tách rõ **(a) hiện trạng theo tài liệu nguồn** và **(b) yêu cầu chuẩn NOMP bắt buộc** (hợp đồng đích cho Bước 2).
+
+- **Máy trạng thái:** NOP (`DRAFT`, `SUBMITTED` / `CHO_DUYET`, `UNDER_REVIEW`, `NEEDS_REVISION` ↔ nộp lại, `DISPUTED`, `APPROVED`, `SOFT_REJECTED` sau 72h, `REOPEN`, `PERMANENT_REJECTED`, `CANCELLED`; 423 `ACCOUNT_NEEDS_REVISION`; `draft_version` / 409 `DRAFT_VERSION_CONFLICT`); MFO theo ba bộ trạng thái khác nhau của G-12 (BPMN 1.7, Doctrine 3.0, Core Lifecycle 2.0 + Amendment 1) với vòng lặp Cửa 1 và Cửa 2; `provisional_trees`. Ngữ nghĩa vòng lặp chuẩn NOMP: trình → trả lại (bút phê theo mục) → sửa & trình lại → duyệt lại → kết thúc, không ghi đè lịch sử vòng cũ.
+- **Dữ liệu lịch sử:** NOP `revision_history[]` (`admin_section_notes`, `guest_section_replies`); MFO `init_scs` / `review_scs` / `review_rounds[]` / `current_attempt`; BPL `business_process_logs` với `attempt_no` và `correlation_id`; `audit_logs`.
+- **Ba hợp đồng UX/dữ liệu bắt buộc:** (1) ở mỗi vòng lặp, cả EU lẫn Admin xem được toàn bộ bút phê của các vòng trước; (2) EU phải phản hồi theo từng mục bút phê, không chỉ nhận xét chung (NOP đã bắt buộc theo AMEND-003 DELTA-12; MFO chưa có); (3) UI Admin / CLAN_ADMIN hiển thị lịch sử vòng, phản hồi từng mục của EU, khác biệt trước/sau và ngữ cảnh `user_member_links` / `profile_edit_grants` / `mfo_flow_id` / `granted_generation`.
+- **Fail-Closed:** chặn trả lại khi thiếu bút phê; chặn nộp lại khi còn mục bút phê chưa có phản hồi theo mục hoặc lệch phiên bản (409); chặn duyệt khi lịch sử thiếu / lệch vòng, thiếu quyết định theo mục, hoặc không ghi được BPL trong cùng transaction; UI khóa hành động khi không tải được lịch sử.

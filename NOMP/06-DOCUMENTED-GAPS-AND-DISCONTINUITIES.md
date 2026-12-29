@@ -1,6 +1,6 @@
 # 06 — Gap và điểm chưa liền mạch phát hiện từ tài liệu
 
-[← 05](./05-FROZEN-AMENDMENTS-REGISTRY.md) · [NOMP-MASTER](./NOMP-MASTER.md) · [Chỉ mục](./README.md)
+[← 05](./05-FROZEN-AMENDMENTS-REGISTRY.md) · [NOMP-MASTER](./NOMP-MASTER.md) · [Chỉ mục](./README.md) · [07 →](./07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md)
 
 Đây là đầu vào trực tiếp cho **Bước 2 (Review code BE & FE)**. NOMP **không** chọn phương án giải quyết cho các xung đột; mỗi gap chỉ ghi nhận bằng chứng từ nguồn và điểm cần kiểm tra trong code.
 

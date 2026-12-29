@@ -18,18 +18,19 @@
 | # | File | Nội dung | Dành cho |
 | :---: | :--- | :--- | :--- |
 | 0 | [`README.md`](./README.md) | Chỉ mục, hướng dẫn đọc, bảng truy vết nguồn | Mọi người đọc |
-| ★ | [`NOMP-MASTER.md`](./NOMP-MASTER.md) | **Tài liệu tổng hợp chính**, đọc độc lập được, tổng hợp cả 6 mô-đun | Kiến trúc sư, người review Bước 2 |
+| ★ | [`NOMP-MASTER.md`](./NOMP-MASTER.md) | **Tài liệu tổng hợp chính**, đọc độc lập được, tổng hợp cả 7 mô-đun | Kiến trúc sư, người review Bước 2 |
 | 1 | [`01-VISION-AND-DOCTRINE.md`](./01-VISION-AND-DOCTRINE.md) | Tổng quan kiến trúc, Vision, bối cảnh NOP thay RP/OP, vị trí NOMP trong Family Tree Doctrine | Kiến trúc sư, BA |
 | 2 | [`02-END-TO-END-BUSINESS-PROCESS.md`](./02-END-TO-END-BUSINESS-PROCESS.md) | Business Process tổng thể NOP → Cửa hứng → MFO 5L → Cửa 1 → Cửa 2 → Cây Chính / Cụm Dự bị (kèm Mermaid) | BA, BE, FE, QA |
 | 3 | [`03-ANCHOR-LEVELS-AND-FLOW-MAPPING.md`](./03-ANCHOR-LEVELS-AND-FLOW-MAPPING.md) | Ma trận ANC-0..4 + ANC-ROOT, alias, CTX, `mfo_flow_id`, `lotMode`, `anchorRelationType`, `requireAnchorAtGate2`, SPAF, Root Line 0 / `granted_generation` | BE, FE, QA |
 | 4 | [`04-GOVERNANCE-INVARIANTS.md`](./04-GOVERNANCE-INVARIANTS.md) | Dual-gate, Fail-Closed, tenant isolation S0.1, mã lỗi SSOT, Idempotency, Persistence, audit/SRPF | BE, QA |
 | 5 | [`05-FROZEN-AMENDMENTS-REGISTRY.md`](./05-FROZEN-AMENDMENTS-REGISTRY.md) | Sổ đăng ký amendment liên quan NOP, MFO, Handoff, Governance, Tenant | Kiến trúc sư, người quản trị baseline |
 | 6 | [`06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md`](./06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md) | Gap / xung đột / điểm chưa liền mạch phát hiện từ tài liệu — đầu vào Bước 2 | Người review code BE & FE |
+| 7 | [`07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md`](./07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md) | BPM chi tiết: máy trạng thái NOP / MFO (kể cả vòng lặp trình ↔ trả lại ↔ duyệt lại), mô hình dữ liệu lịch sử (bút phê theo mục, Process Log, phiên bản hồ sơ), yêu cầu UI/UX theo vai trò, Fail-Closed khi thiếu lịch sử hoặc thiếu phản hồi theo mục | BA, BE, FE, QA, người review Bước 2 |
 
 ## 2. Hướng dẫn đọc
 
 - **Đọc nhanh:** chỉ cần [`NOMP-MASTER.md`](./NOMP-MASTER.md).
-- **Chuẩn bị Bước 2 (review code BE & FE):** đọc [`03`](./03-ANCHOR-LEVELS-AND-FLOW-MAPPING.md) → [`04`](./04-GOVERNANCE-INVARIANTS.md) → [`06`](./06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md). Mỗi gap trong 06 có cột "Điểm cần kiểm tra ở Bước 2".
+- **Chuẩn bị Bước 2 (review code BE & FE):** đọc [`03`](./03-ANCHOR-LEVELS-AND-FLOW-MAPPING.md) → [`04`](./04-GOVERNANCE-INVARIANTS.md) → [`06`](./06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md). Mỗi gap trong 06 có cột "Điểm cần kiểm tra ở Bước 2". Sau đó đọc [`07`](./07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md) để đối chiếu máy trạng thái, lịch sử bút phê, phản hồi theo mục của EU và dữ liệu quá khứ trên UI Admin; Mục 5.3 của 07 có danh mục kiểm tra riêng.
 - **Quản trị baseline / amendment:** đọc [`05`](./05-FROZEN-AMENDMENTS-REGISTRY.md).
 
 ## 3. Quy ước
