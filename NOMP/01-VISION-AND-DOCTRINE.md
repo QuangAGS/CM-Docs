@@ -70,6 +70,10 @@ Ràng buộc cứng của Trưởng họ / Trưởng tộc tại Cửa 2 theo RB
 
 Một người dùng (`users`) có thể tham gia nhiều dòng họ (`tenants`) thông qua bảng `user_member_links` (`users 1 — * user_member_links * — 1 tenants`). Ngữ cảnh đang làm việc không lấy từ `users.tenant_id` / `users.member_id` mà lấy từ JWT claims (`activeTenantId`, `activeMemberId`, `roleInTenant`) gắn vào ALS cho mỗi request và đổi qua `POST /api/auth/switch-context`. Trong NOP, trường hợp thành viên EEU gia nhập thêm dòng họ khác được xử lý qua `CTX-04 (MULTI_HOME_JOIN)`. Xem đặc tả chi tiết, ràng buộc S0.1 / Heavy-Write Guard và xung đột với MFO Doctrine v1.3 (Gap G-27) tại [04-GOVERNANCE-INVARIANTS.md Mục 3.2](./04-GOVERNANCE-INVARIANTS.md#32-kiến-trúc-multi-home-đa-dòng-họ--cô-lập-ngữ-cảnh).
 
+### 4.5. Business Ledger & Communication Ledger
+
+**Business Ledger** ghi lịch sử thực thi nghiệp vụ trong `business_process_logs` (ai thực hiện process nào, kết quả, lần thử) và lịch sử biến động dữ liệu trước/sau trong `audit_logs`, đáp ứng TFD P-09. Các thay đổi nghiệp vụ chính thức phải ghi cùng transaction với Business Process Ledger. **Communication Ledger** lưu thông báo, người nhận và kết quả gửi theo từng kênh trong `notifications`, `notification_recipients`, `notification_deliveries`; bản ghi thông báo được lưu trước, còn việc gửi qua kênh ngoài thực hiện bất đồng bộ sau commit. Các sổ liên kết với nhau bằng `correlation_id` và gắn với Tenant Context. Cả hai sổ cho phép truy nguyên xuyên suốt NOP → cửa hứng → MFO Cửa 1 → Cửa 2 → Cây Chính, tách biệt với trạng thái hiện tại của hồ sơ và với lớp projection hiển thị cây. Chi tiết, các khác biệt giữa tài liệu nguồn và điểm kiểm tra Bước 2: [04-GOVERNANCE-INVARIANTS.md Mục 7](./04-GOVERNANCE-INVARIANTS.md#7-business-ledger-communication-ledger--srpf).
+
 ## 5. Các khối kiến trúc của NOMP
 
 ```mermaid
@@ -82,6 +86,11 @@ flowchart LR
         TEN[Tenant Context / ALS<br/>S0.1 Fail-Closed]
         CED[EGAL-CED v1.1.0<br/>mã lỗi + correlationId]
     end
+    subgraph LED ["Ledgers — liên kết bằng correlation_id"]
+        BL[(Business Process Ledger<br/>business_process_logs)]
+        AL[(Audit Ledger<br/>audit_logs)]
+        CL[(Communication Ledger<br/>notifications → notification_recipients<br/>→ notification_deliveries)]
+    end
     LP[/auth LP/] --> NOP[NOP<br/>Pre-NOP → FTBD → PR3-Gate → Admin APPROVE]
     NOP -->|MFO_BOOTSTRAP_SEED + anchor_spec| HG{{Cửa hứng NOP → MFO<br/>resolveMfoFlowFromNop}}
     HG --> MFO[MFO 5L Pipeline<br/>Cửa 1 → Cửa 2]
@@ -92,7 +101,17 @@ flowchart LR
     TEN -.-> MFO
     CED -.-> NOP
     CED -.-> MFO
+    NOP -.-> BL
+    HG -.-> BL
+    MFO -.-> BL
+    NOP -.-> AL
+    MFO -.-> AL
+    BL --- CL
+    TEN -.-> BL
+    TEN -.-> CL
 ```
+
+Trong sơ đồ, các sổ cái là yêu cầu quản trị chung; mức độ đặc tả của từng bước NOP/MFO và các điểm chưa quy định được nêu tại 04 Mục 7.3.
 
 ## 6. Thuật ngữ chính
 
@@ -115,3 +134,5 @@ flowchart LR
 | MX | Người được ủy quyền không chức danh | RBAC V1.3 |
 | Cửa 1 / Cửa 2 | Gate 1 thẩm định khung ý đồ / Gate 2 duyệt chi tiết và ghi sổ | BPMN 1.7 |
 | Multi-Home | Mô hình một tài khoản `users` liên kết nhiều dòng họ qua `user_member_links`, chuyển ngữ cảnh bằng `activeTenantId` | `AMEND-RP-OP-2026-02`; `NOP-DA-001` (`CTX-04`) |
+| Business Ledger | Sổ cái nghiệp vụ: `business_process_logs` ghi quá trình thực thi; đi kèm Audit Ledger `audit_logs` ghi dữ liệu trước/sau | `EGAL-25 Prisma Usage Doctrine` Mục VII–VIII; SRPF Mục 2 |
+| Communication Ledger | Sổ ghi nhận và điều phối thông báo gắn với `correlation_id`: `notifications`, `notification_recipients`, `notification_deliveries` | `EGAL-25 Prisma Usage Doctrine` Mục IX; SRPF Mục 2, 9.4 |

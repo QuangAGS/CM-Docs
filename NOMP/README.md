@@ -22,7 +22,7 @@
 | 1 | [`01-VISION-AND-DOCTRINE.md`](./01-VISION-AND-DOCTRINE.md) | Tổng quan kiến trúc, Vision, bối cảnh NOP thay RP/OP, vị trí NOMP trong Family Tree Doctrine | Kiến trúc sư, BA |
 | 2 | [`02-END-TO-END-BUSINESS-PROCESS.md`](./02-END-TO-END-BUSINESS-PROCESS.md) | Business Process tổng thể NOP → Cửa hứng → MFO 5L → Cửa 1 → Cửa 2 → Cây Chính / Cụm Dự bị (kèm Mermaid) | BA, BE, FE, QA |
 | 3 | [`03-ANCHOR-LEVELS-AND-FLOW-MAPPING.md`](./03-ANCHOR-LEVELS-AND-FLOW-MAPPING.md) | Ma trận ANC-0..4 + ANC-ROOT, alias, CTX, `mfo_flow_id`, `lotMode`, `anchorRelationType`, `requireAnchorAtGate2`, SPAF, Root Line 0 / `granted_generation` | BE, FE, QA |
-| 4 | [`04-GOVERNANCE-INVARIANTS.md`](./04-GOVERNANCE-INVARIANTS.md) | Dual-gate, Fail-Closed, tenant isolation S0.1, mã lỗi SSOT, Idempotency, Persistence, audit/SRPF | BE, QA |
+| 4 | [`04-GOVERNANCE-INVARIANTS.md`](./04-GOVERNANCE-INVARIANTS.md) | Dual-gate, Fail-Closed, tenant isolation S0.1, mã lỗi SSOT, Idempotency, Persistence, Business Ledger / Communication Ledger / SRPF | BE, QA |
 | 5 | [`05-FROZEN-AMENDMENTS-REGISTRY.md`](./05-FROZEN-AMENDMENTS-REGISTRY.md) | Sổ đăng ký amendment liên quan NOP, MFO, Handoff, Governance, Tenant | Kiến trúc sư, người quản trị baseline |
 | 6 | [`06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md`](./06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md) | Gap / xung đột / điểm chưa liền mạch phát hiện từ tài liệu — đầu vào Bước 2 | Người review code BE & FE |
 | 7 | [`07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md`](./07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md) | BPM chi tiết: máy trạng thái NOP / MFO (kể cả vòng lặp trình ↔ trả lại ↔ duyệt lại), mô hình dữ liệu lịch sử (bút phê theo mục, Process Log, phiên bản hồ sơ), yêu cầu UI/UX theo vai trò, Fail-Closed khi thiếu lịch sử hoặc thiếu phản hồi theo mục | BA, BE, FE, QA, người review Bước 2 |
@@ -101,7 +101,19 @@ Cột "Commit" là commit gần nhất chạm vào file trên `main` tại thờ
 | `BFA/Schema Evolution/ARCH-SPEC-RBAC-REBAC-2026-V1.3.md` | 1.3.0-SSOT-UNIFIED-FINAL, APPROVED | Phân quyền 4 tầng, `profile_edit_grants`, ràng buộc Cửa 2 với `UN_EP` |
 | `Doctrines docs/Onboarding/New RP&OP/AMEND-RP-OP-2026-03-BASELINE.md` | 7.1 FROZEN | RP/OP cũ: Zero Ledger Pollution, ARCH-03, Sandbox tenant 30 ngày, `correlation_id` |
 | `Doctrines docs/Onboarding/New RP&OP/AMEND-RP-OP-2026-02-Multi-Home Context Isolation.md` | V1.2, Draft — chờ đóng băng | Multi-Home, ALS |
-| `Doctrines docs/Ledgers/EGAL-25 Prisma Usage Doctrine.md` | 1.0.0 | Tenant Context, `runWithTenantContext` |
+| `Doctrines docs/Ledgers/EGAL-25 Prisma Usage Doctrine.md` | 1.0.0, 25/06/2026 | Tenant Context, `runWithTenantContext`; `correlation_id`, transaction, Business Process Ledger, Audit Ledger, Communication Ledger |
+| `Doctrines docs/Ledgers/15-May-2026_EGAL_Architecture_Bible.md` | EGAL-6.5 UAT PASS (bản gộp nhiều phần) | Bối cảnh lịch sử EGAL, nguyên tắc Q1; không định nghĩa các sổ cái |
+| `Doctrines docs/Ledgers/3-Jun-2026 01_EGAL_25.x_Communication_Architecture_EN.md` (+ `.pdf`) | ADR, 03/06/2026 | Unified Communication Layer, Notification Orchestrator, mô hình Notification / Recipient / Delivery |
+| `Doctrines docs/Ledgers/7-Jun-2026 05_EGAL_25.x -Architecture Pivot .md` | Post Phase 6.1; Appendix A đóng băng Q1–Q42 | System-Owned Communication First, tách kênh chính thức và cộng đồng xã hội, Silent Business Emit |
+| `Doctrines docs/Ledgers/7-Jun-2026 EGAL-25.x - Phase 6B.md` | 25.x.P6B-FINAL, APPROVED DOCTRINE | Silent emit, tách Communication khỏi Security |
+| `Doctrines docs/Onboarding/24-jun-2026 EGAL-25.x Onboarding Process Doctrine.md` | 1.0.0, 24/06/2026 | Onboarding cũ (trước NOP): process types, notification events, transaction và correlation của onboarding |
+| `Doctrines docs/Onboarding/HandOff-C6-OP-SRPF-Move-Correlation v1.0.0-FINAL.md` | 1.0.0-FINAL, 2026-08-15 | Tách C-root (hồ sơ) và C-action (hành động) |
+| `Doctrines docs/POST OP/BFA-Post-OP-myClan-v2.2.2-Amendment.md` | v2.2.2 DRAFT-2, 2026-09-01 | Một cửa ghi BL, một cửa CL; chế độ CL `NONE` / `SILENT` / `DELIVER` |
+| `BFA/MFO/HandOver-BFA-222-B3-A01-BL-2026-09-01.md` | 1.0.0, 2026-09-01 | `writeBpl` bắt buộc `tx`, lỗi ghi BL làm fail command; A01 có CL = NONE |
+| `BFA/MFO/MFO Core Lifecycle 2.0.md` | 2.0, đã duyệt, 2026-10-09 | BPL append-only, `audit_logs` và Communication Hook của MFO Cửa 1 / Cửa 2 |
+| `Architecture docs/SERIE-B/Serie B - [VOL I - 02] BUSINESS DOCTRINE BLUEPRINT (REVISED V2.1).md` | V2.1 Baseline Approved | Nguyên tắc 7 Business Ledger Doctrine, nguyên tắc 8 Communication Doctrine |
+| `Architecture docs/SERIE-B/[VOL II - 06] FINANCIAL & GOVERNANCE LEDGER DOMAIN SPECIFICATION (REVISED V2.1).md` | V2.1 Baseline Approved | Financial, Governance, Ritual, Audit Ledger; append-only, hash chain |
+| `Architecture docs/SERIE-B/[VOL II - 07] COMMUNICATION & HONOR DOMAIN SPECIFICATION (REVISED V2.1).md` | V2.1 Baseline Approved | Vòng đời thông điệp, Deduplication Key, Outbox, Channel Adapters |
 | `Doctrines docs/Onboarding/HandOver-Post-OP-A01-2026-08-28.md` | — | Quy tắc S0.1 (STRICT thiếu ALS → throw) |
 | `Doctrines docs/Centralized Error Doctrine/EGAL-CED_Centralized_Error_Doctrine_v1.1.0.docx` | v1.1.0 FROZEN | `correlationId` bắt buộc, mã lỗi ổn định |
 | `Frameworks/Standard-Revision-Process-Framework-SRPF-v1.0-Final.md` | 1.0.0 | Khung vòng revision, Correlation, Business Ledger |

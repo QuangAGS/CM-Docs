@@ -146,14 +146,159 @@ Tên `op_case_id` là khóa của tiến trình OP cũ; handoff không nói rõ 
 | Cụm dự bị sau MERGED | Giữ nguyên `provisional_tree_nodes` để audit, ghi `materialized_member_id`, `merged_at` | E2E SPEC V2.3 |
 | `members.created_by_member_id` | Bất biến lịch sử; căn cứ quyền bổ sung hồ sơ sau Cửa 2 | RBAC V1.3; AMEND-MFO-2026-04 |
 
-## 7. Audit / Ledger / SRPF
+## 7. Business Ledger, Communication Ledger & SRPF
 
-- Handoff: "Mọi handoff ghi log: `anchor_level`/`anchor_type` gốc, `mfo_flow_id` đã kích hoạt, correlation_id." (Mục 6.4; AC-6)
-- Prisma Usage Doctrine: mọi thao tác phải có `correlation_id`, Business Process Ledger, Audit Ledger khi dữ liệu thay đổi.
-- RBAC V1.3 Tầng 4: ghi vết bắt buộc vào `audit_logs` & `business_process_logs`.
-- DEDUP v1.5: append-only audit; Unmerge ghi thêm bản ghi `UNMERGE`; `unlink-user` ghi `audit_logs` với `correlation_id`.
-- SRPF v1.0: khung chuẩn cho vòng revision, Correlation, Business Ledger — áp dụng cho các vòng `NEEDS_REVISION`.
-- CED v1.1.0: `correlationId` bắt buộc ở Global Handler.
+Tên viết tắt dùng trong mục này (đường dẫn đầy đủ tại [README Mục 4.3](./README.md#4-bảng-truy-vết-nguồn-source-traceability)):
+
+| Viết tắt | Tài liệu nguồn |
+| :--- | :--- |
+| Prisma Doctrine | `Doctrines docs/Ledgers/EGAL-25 Prisma Usage Doctrine.md` |
+| Comm ADR | `Doctrines docs/Ledgers/3-Jun-2026 01_EGAL_25.x_Communication_Architecture_EN.md` |
+| Pivot | `Doctrines docs/Ledgers/7-Jun-2026 05_EGAL_25.x -Architecture Pivot .md` |
+| Phase 6B | `Doctrines docs/Ledgers/7-Jun-2026 EGAL-25.x - Phase 6B.md` |
+| Onboarding Doctrine | `Doctrines docs/Onboarding/24-jun-2026 EGAL-25.x Onboarding Process Doctrine.md` (tiến trình onboarding cũ, gồm phần tóm lược và phần `DETAIL RECOMMENDATIONS`) |
+| RP/OP baseline | `Doctrines docs/Onboarding/New RP&OP/AMEND-RP-OP-2026-03-BASELINE.md` |
+| C6 | `Doctrines docs/Onboarding/HandOff-C6-OP-SRPF-Move-Correlation v1.0.0-FINAL.md` |
+| Post-OP 2.2.2 | `Doctrines docs/POST OP/BFA-Post-OP-myClan-v2.2.2-Amendment.md` (DRAFT-2) |
+| BL Handover | `BFA/MFO/HandOver-BFA-222-B3-A01-BL-2026-09-01.md` |
+| VOL I-02 / VOL II-06 / VOL II-07 | Các tài liệu Serie B V2.1 trong `Architecture docs/SERIE-B/` |
+| SRPF | `Frameworks/Standard-Revision-Process-Framework-SRPF-v1.0-Final.md` |
+
+### 7.1. Business Ledger Doctrine (Business Process Ledger & Audit Ledger)
+
+**Định nghĩa.** Theo VOL I-02 Mục 6.1 (nguyên tắc 7 — Business Ledger Doctrine), mọi hoạt động có ý nghĩa lịch sử hoặc làm thay đổi trạng thái thực thể nghiệp vụ đều phải tạo một mẩu tin sổ cái bất biến, không thể sửa đổi hoặc xóa bỏ thô. VOL II-06 Mục 3.1 chia miền này thành 4 sổ logic: **Financial Ledger**, **Governance Ledger** (lịch sử thay đổi tộc ước, kết nạp, trục xuất thành viên), **Ritual Ledger** và **Audit Ledger**. Các sổ này tách biệt với **Communication Ledger** ở Mục 7.2. Ở tầng triển khai EGAL-25, các lớp dữ liệu được phân biệt như sau:
+
+| Lớp | Lưu ở đâu | Câu hỏi / vai trò | Nguồn |
+| :--- | :--- | :--- | :--- |
+| Trạng thái nghiệp vụ (Domain State) | `onboarding_cases` (Business Case Aggregate Root), `users`, `members`, `branches`, `proposals` | Hồ sơ, tài khoản, thành viên, lô đang ở trạng thái nào hiện tại | Onboarding Doctrine Mục I–III, XI; Prisma Doctrine Mục XIV |
+| **Business Process Ledger (BPL / BL)** | `business_process_logs` | Hệ thống đã thực hiện Business Process nào, ai thực hiện, kết quả ra sao, retry bao nhiêu lần, dữ liệu nghiệp vụ nào liên quan. Dùng làm timeline nghiệp vụ | Prisma Doctrine Mục 7.1, 8.2; SRPF Mục 2 |
+| **Audit Ledger** | `audit_logs` | Dữ liệu nào đã thay đổi, trước/sau là gì, ai thay đổi, vì lý do gì (`table_name`, `record_id`, `action`, `old_data`, `new_data`, `changed_by`, `change_reason`). Dùng cho audit/forensic | Prisma Doctrine Mục 8.1–8.2 |
+| **Communication Ledger (CL)** | `notifications`, `notification_recipients`, `notification_deliveries` | Lịch sử truyền thông: sự kiện thông báo, người nhận, kết quả gửi theo kênh | Prisma Doctrine Mục 9.1; Onboarding Doctrine Mục XI |
+| Projection | Sơ đồ cây, bản in của Family Tree; `LedgerProjection`, `FundBalanceView` của VOL II-06 | Chỉ trình bày, không thay đổi dữ liệu gốc; số dư hiển thị có thể tính lại bằng replay chuỗi lịch sử | TFD-001 P-07; VOL II-06 Mục 3.3, 6.3, ADR-03 |
+
+`business_process_logs` không thay thế audit log và không thay thế notification (Prisma Doctrine Mục 7.1). Một Business Process có thể tạo nhiều Audit Log cho nhiều bảng (Mục 8.2). Mỗi bảng giữ trạng thái riêng — ví dụ `onboarding_cases.status`, `members.status`, `business_process_logs.process_status`, `notifications.status`, `notification_deliveries.status` — và các trạng thái này không mâu thuẫn nhau (Mục XIV).
+
+**Nguyên tắc cốt lõi:**
+
+| Nguyên tắc | Nội dung theo nguồn | Nguồn |
+| :--- | :--- | :--- |
+| Phạm vi bắt buộc ghi | Bắt buộc ghi BPL cho User lifecycle (kể cả `USER_APPROVAL`, `USER_REJECTION`), Security, Membership, Onboarding (`ONBOARDING_CASE_CREATE`, `ONBOARDING_SUBMIT`, `ONBOARDING_APPROVE`), Clan, Financial, Tree operation (`BRANCH_MERGE`, `MEMBER_REPARENT`), Administrative | Prisma Doctrine Mục 7.2 |
+| Nguyên tử trong transaction | "Các thay đổi nghiệp vụ chính thức và Business Process Ledger phải nằm trong cùng transaction." Rollback thì cả dữ liệu lẫn business log đều không được ghi sai. Mẫu chuẩn ghi cả `business_process_logs`, `audit_logs` và `notifications` trong cùng `tx`. Ghi BL thất bại → fail command, cấm nuốt lỗi | Prisma Doctrine Mục 6.1, 6.2, 11.2; Onboarding Doctrine, phần chi tiết Mục XII; BL Handover Mục 2–3; Post-OP 2.2.2 Mục 5 |
+| Bất biến / append-only | Không xóa vật lý `business_process_logs`, `audit_logs`, `notifications`, `notification_deliveries` trong vận hành bình thường. Sửa sai bằng cách thêm bản ghi mới (Correction Entry; ở DEDUP là bản ghi `UNMERGE`). BPL của MFO là append-only; cấm sửa `audit_logs` | Prisma Doctrine Mục XIII; VOL II-06 Mục 3.1, ADR-02; `NOP/NOP_Amendment_DEDUP-Final.md` Mục 1.6; `BFA/MFO/MFO Core Lifecycle 2.0.md` Phần 1 Mục VI; `BFA/MFO/BFA-MFO-Doctrine-v1.3.0.md` Mục 7 |
+| Correlation ID & retry | `correlation_id` tạo một lần tại entry point của Business Flow, truyền xuyên suốt, không tạo mới giữa service. `correlation_id` là trace key, không phải PK; retry giữ nguyên `correlation_id`, tăng `attempt_no` và phải idempotent. Phạm vi của correlation khác nhau giữa các nguồn — xem Mục 7.3 | Prisma Doctrine Mục V, XII |
+| Snapshot / trước–sau | Metadata BPL gồm `context` (`target_id`, `target_name` là snapshot lịch sử, không join realtime để hiển thị lại tên cũ) và `payload` (ví dụ `before_status`, `after_status`). Audit lưu `old_data` / `new_data` | Prisma Doctrine Mục 7.3, 8.1; SRPF Mục 9.3; Onboarding Doctrine Mục XV.4 |
+| Chuẩn hóa `process_type` | Phải đồng bộ enum PostgreSQL `business_process_type`, enum Prisma và validator; thiếu schema thì từ chối ghi log | Onboarding Doctrine Mục XV.4; Post-OP 2.2.2 Mục 5 |
+| Tenant Context | Tenant Context giữ `tenantId`, `actorId`, `actorType`, `correlationId` để gắn actor, correlation và bảo đảm audit trail, business logs, notifications đúng tenant. Client không quyết định `tenant_id`. Tác vụ không thuộc tenant cụ thể (cron, retry, system notification, system audit) dùng `runWithSystemContext`; không dùng `basePrisma` chỉ vì thiếu tenant. Xem Mục 3 | Prisma Doctrine Mục 3.2, IV, 10 |
+| Không ghi dữ liệu nhạy cảm | Cấm ghi password, password hash, OTP, reset/access/refresh token, full identity document, raw request headers, full authentication payload vào metadata | Prisma Doctrine Mục 7.4 |
+| **Zero Ledger Pollution** | Trong nguồn, "Ledger (Sổ cái)" ở đây là **các bảng dữ liệu cốt lõi** (`members`, `user_member_links`, `parentages`…). Cấm insert dữ liệu chưa kiểm duyệt vào `members`, `branches`, `parentages`, `marriages`, `tenants`, `clan_profiles`, `user_member_links`, `profile_edit_grants` trước khi case `APPROVED`. Danh sách được phép ghi trước duyệt gồm `onboarding_cases`, `media` (loại `ONBOARDING_CASE`), **`business_process_logs` và Communication Ledger**. Tương ứng NOP: không sinh `DU_BI` trước APPROVE (INV-NOP-03) | RP/OP baseline Mục 0.0, 1 [ARCH-01]; `NOP/NOP-BPA-001_Business_Process_Architecture_v3.1_FINAL_FROZEN.md` Mục 1 |
+
+**Dữ liệu nào không làm tăng sổ cái:** Bot gửi register thiếu Turnstile hoặc điền `hp_field` bị từ chối ngay, không phát sinh bản ghi `users` / `onboarding_cases` (`NOP/NOP-AMEND-001_v3.1.3_Deferred_Verification_and_Single_SPAF.md` AC-AMEND-04). Gọi lặp idempotent như `decideReferral` lần 2 trả HTTP 200 và không ghi log (RP/OP baseline Mục 5 [NFR-01]). Thao tác đọc `GET` / search không ghi BL, CL (Post-OP 2.2.2 Mục 7.2; BL Handover Mục 2). MFO `SAVE_DRAFT` không sinh correlation, nhưng `audit_logs` hành động `CAP_NHAT` vẫn áp dụng cho lưu nháp đè (`BFA/MFO/MFO Core Lifecycle 2.0.md` Phần 1 Mục VI, Phần 2). Ngược lại, **quyết định từ chối, trả lại hoặc hủy hồ sơ là hành động nghiệp vụ và vẫn phải lưu vết**: Prisma Doctrine Mục 7.2 liệt kê `USER_REJECTION`; Onboarding Doctrine Mục VII và XV.1 đề xuất `ONBOARDING_REVISION_REQUEST`, `ONBOARDING_REJECT`, `ONBOARDING_CANCEL`, `ONBOARDING_CASE_EXPIRE`; SRPF Mục 6 đưa `RETURN_FOR_REVISION` và `REJECT` vào các Action quan trọng.
+
+### 7.2. Communication Ledger Doctrine
+
+**Định nghĩa.** Communication Ledger là cơ chế ghi nhận và điều phối thông báo gắn với Correlation, hiện ưu tiên dùng Notification Orchestrator (SRPF Mục 2). Theo VOL II-07 Mục 4.1, đây là phân hệ lưu vết vĩnh viễn trạng thái phân phối, biên nhận thông điệp, làm bằng chứng tộc sự không thể tẩy xóa. Comm ADR Mục 14.2 yêu cầu lưu preferences, bindings, notifications, delivery attempts và results thay vì "fire-and-forget messaging".
+
+**Mô hình dữ liệu:**
+
+| Thực thể | Vai trò | Nguồn |
+| :--- | :--- | :--- |
+| `notifications` | Nội dung / sự kiện truyền thông cấp nghiệp vụ | Prisma Doctrine Mục 9.1; Onboarding Doctrine, phần chi tiết Mục VIII |
+| `notification_recipients` | Người nhận; một notification có thể gửi tới nhiều người (ví dụ nhiều Admin) | cùng nguồn; Comm ADR Mục 14.8 |
+| `notification_deliveries` | Lịch sử gửi theo từng kênh | Prisma Doctrine Mục 9.1 |
+| `user_contact_preferences` | Sở thích kênh; sau Pivot chỉ còn kênh chính thức `EMAIL`, `IN_APP`, `WEB_PUSH` (IN_APP có thể ngầm định) | Pivot Phần VI Mục 7, Phần IX Mục 4 |
+| `communication_bindings` | Đầu cuối có thể gửi tới (`EMAIL`, `WEB_PUSH`); IN_APP không cần binding | Pivot Phần VI Mục 8, Phần IX Mục 5 |
+| `tenant_social_spaces` | Không gian cộng đồng của dòng họ (Zalo, Telegram, WhatsApp, Facebook); NOP tái sử dụng cho trang `/onboarding/connect` | Pivot Phần IX Mục 8; `NOP/NOP-AMEND-003 v3.1.6-FINAL.md` Mục 4 |
+
+Prisma Doctrine Mục 9.1 nêu rõ "Không cần tạo bảng `communication_events` riêng." Mô hình khái niệm trong Comm ADR Mục 14.4–14.13 gồm 5 entity: `UserCommunicationPreference`, `CommunicationBinding`, `Notification` → `NotificationRecipient` → `NotificationDelivery` (`DeliveryStatus`: `PENDING`, `SENT`, `FAILED`, `MANUAL_REQUIRED`, `READ`; delivery lưu `sentAt`, `deliveredAt`, `readAt`, `retryCount`, `failureReason`). Mô hình này là bản thiết kế 03/06/2026; tên và kiểu trường khác với ví dụ trong Prisma Doctrine (xem bảng khác biệt ở Mục 7.3).
+
+**Nguyên tắc cốt lõi:**
+
+1. **Tách business logic khỏi việc gửi tin.** Business module chỉ phát sự kiện / notification intent; Notification Orchestrator quyết định ai nhận, qua kênh nào, độ ưu tiên và độ tin cậy nào. Business module không gọi trực tiếp `sendEmail()`, `sendTelegram()`, `sendZalo()`, `sendWhatsApp()`. Adapter chỉ gửi, retry, đánh dấu thành công/thất bại và ghi log delivery; không chứa logic duyệt hay phân quyền (Comm ADR Mục 9.2–9.4, 9.8).
+2. **Persist First, Execute Second.** Phải lưu notification, recipients, deliveries trước khi gửi; không gửi trước rồi lưu sau. Mọi notification đều phải được ghi log, bất kể gửi thành công hay thất bại (Pivot Phần VII Mục 3; Comm ADR Mục 9.9; SRPF Mục 9.4). Thông báo hiển thị tạm thời trên UI không thay thế communication event (Phase 6B Mục 5.1).
+3. **Tách gửi ngoài khỏi transaction.** Nên tạo notification record trong transaction nếu thông báo là phần quan trọng của business flow. Sau khi commit, background worker đọc `notification_deliveries`, gửi qua provider và cập nhật delivery status; lỗi email không được rollback nghiệp vụ chính (Prisma Doctrine Mục 6.3). Hàng đợi bất đồng bộ bảo đảm communication không chặn workflow (Comm ADR Mục 9.11).
+4. **Outbox của tiến trình NP&OP cũ:** "Không đẻ bảng Outbox riêng. Ghi thẳng vào `notifications` gắn `correlation_id` cùng transaction." (RP/OP baseline Mục 5 [NFR-01]).
+5. **Correlation và tenant.** `notifications.correlation_id` bắt buộc với thông báo phát sinh từ Business Process. Khuyến nghị `notifications.tenant_id` để truy vấn theo tenant, RLS, broadcast theo dòng họ; chỉ thông báo hệ thống toàn cục mới có thể để `tenant_id` null (Prisma Doctrine Mục 9.2–9.3).
+6. **System-Owned Communication First (Pivot 07/06/2026).** Hai tầng: Tier 1 chính thức gồm `IN_APP`, `WEB_PUSH`, `EMAIL`; Tier 2 là nhóm cộng đồng Zalo / Telegram / WhatsApp, tùy chọn và không thuộc đường gửi thông báo chính thức. Thứ tự ưu tiên: IN_APP → WEB_PUSH → EMAIL. Mọi thông báo nghiệp vụ phải lưu IN_APP; kênh khác lỗi thì hạ cấp về IN_APP (`WEB_PUSH` → `EMAIL` → `IN_APP`). Tham gia cộng đồng xã hội không ảnh hưởng đến việc duyệt, xác thực hay quyền nhận thông báo. Các adapter Zalo / Telegram / WhatsApp được hoãn, không bị loại bỏ; dữ liệu xã hội cũ giữ nguyên theo **Soft Freeze** (Pivot Phần I Mục 4–8, Phần II BR1–BR5, Phần VIII Mục 5, Phần IX Mục 6).
+7. **Phân loại thông báo.** Type A Security, Type B Approval Workflow (`USER_REGISTERED`, `USER_APPROVAL_PENDING`, `USER_APPROVED`, `USER_REJECTED`, `ROLE_CHANGED` — IN_APP bắt buộc), Type C Clan Participation, Type D System (Pivot Phần VIII Mục 3). Chính sách do `reliabilityPolicy.js`, `channelPolicy.js`, `routingPolicy.js` sở hữu (Phần VIII Mục 4).
+8. **Tách khỏi xác thực.** Identity ≠ Communication; Communication ≠ Authentication (Comm ADR, PART IV — FINAL PRINCIPLE SUMMARY, D1–D2). Communication Core ghi nhận "Điều gì đã xảy ra?"; Security System xác minh đúng người (Phase 6B Mục 2.2).
+9. **Ba chế độ CL theo từng `process_type`** (Post-OP 2.2.2 Mục 6, DRAFT-2): `NONE` — không tạo hàng CL; `SILENT` — lưu `notifications` nhưng không tạo delivery kênh ngoài; `DELIVER` — ghi đủ 3 bảng và gửi qua orchestrator + adapter. Không phải mọi BL đều sinh CL; CL là vòng đời của tin nhắn, không phải bản sao của BL.
+
+**Tiến trình phát triển của doctrine:** `Doctrines docs/Ledgers/15-May-2026_EGAL_Architecture_Bible.md` (15/05/2026) là biên niên kiến trúc EGAL, tập trung UX cho người cao tuổi và nguyên tắc Q1 bảo toàn luồng đã qua UAT (PART IX Mục 9.3 của bản gộp sau); tài liệu này không định nghĩa Business Ledger hay Communication Ledger. Comm ADR (03/06/2026) đưa ra Unified Communication Layer đa kênh. Pivot (07/06/2026) chuyển sang kênh hệ thống sở hữu. Phase 6B (07/06/2026) chỉ cho phép silent emit với `executeImmediately = false`; gửi thật (`EMAIL`, `WEB_PUSH`) được để cho Phase 7 (Mục 2.1, 7, 8). Các quy tắc silent-only của Phase 6B vì vậy là quy tắc của riêng pha đó.
+
+### 7.3. Liên kết giữa Business Ledger, Communication Ledger, NOP, MFO và Family Tree Doctrine
+
+**Luồng chuẩn** (Prisma Doctrine Mục 11.1, XVI):
+
+```text
+Context → Authorization → Transaction
+→ Domain mutation → Business Process Log → Audit Log → Notification record
+→ (commit) → Async delivery qua adapter → cập nhật delivery status
+
+Truy vết: onboarding_cases → business_process_logs → audit_logs
+          → notifications → notification_deliveries
+```
+
+`onboarding_cases.correlation_id`, `business_process_logs.correlation_id`, `audit_logs.correlation_id` và `notifications.correlation_id` là các trường nối các lớp (Prisma Doctrine Mục 5.1; Onboarding Doctrine, phần chi tiết Mục XI). `notification_recipients` và `notification_deliveries` nối về `notifications` qua quan hệ notification → recipient → delivery (Comm ADR Mục 14.11). Handoff vẫn ghi log riêng: "Mọi handoff ghi log: `anchor_level`/`anchor_type` gốc, `mfo_flow_id` đã kích hoạt, correlation_id." (handoff V1.2 Mục 6.4; AC-6). RBAC V1.3 Tầng 4 yêu cầu ghi vết bắt buộc vào `audit_logs` & `business_process_logs`; DEDUP v1.5 ghi `audit_logs` với `correlation_id` khi `unlink-user`; CED v1.1.0 bắt buộc `correlationId` ở Global Handler.
+
+**Phạm vi của `correlation_id` — các nguồn không thống nhất:**
+
+| Nguồn | Phạm vi `correlation_id` |
+| :--- | :--- |
+| Prisma Doctrine Mục 5.1, 5.3 | Một mã cho toàn bộ hoạt động thuộc cùng một Business Flow |
+| Onboarding Doctrine, phần chi tiết Mục XI; RP/OP baseline Mục 0.0 | Một mã chính cho một onboarding case / toàn bộ vòng đời hồ sơ |
+| SRPF Mục 2, 4, 6, 10 | Một Action quan trọng = một Correlation mới; không dùng 1 mã cho cả process dài |
+| C6 Mục 4 (tiến trình NP&OP cũ) | Tách hai lớp: **C-root** ở `onboarding_cases.correlation_id` (không đổi theo action) và **C-action** ở `business_process_logs`, `notifications`, `audit_logs`. `SAVE_DRAFT` không sinh C; C-action không ghi đè C-root |
+| handoff V1.2 Mục 6.7 | Cửa hứng chống kích hoạt trùng theo `correlation_id` **hoặc** `op_case_id` (G-19) |
+
+**Ánh xạ theo luồng NOMP.** Cột "Hiện trạng NOP / MFO" chỉ ghi điều đặc tả NOP/MFO nêu. Cột "Doctrine tham chiếu" là quy tắc chung hoặc quy tắc của tiến trình cũ; NOMP **không** tự đặt tên sự kiện mới cho NOP.
+
+| Điểm trong luồng | Hiện trạng trong đặc tả NOP / MFO | Doctrine tham chiếu |
+| :--- | :--- | :--- |
+| NOP PR3-Gate / OTP / Referrer | Guest xác thực ở PR3-Gate (mật khẩu, Turnstile, honeypot); EEU đã đăng nhập được miễn; ANC-0 bắt buộc Referrer (`NOP-AMEND-001` v3.1.3; `NOP-BPA-001` Mục 2). Không mô tả ghi ledger cho các bước này | Phase 6B Mục 2.2 tách Communication khỏi xác minh danh tính; Prisma Doctrine Mục 7.4 cấm ghi OTP vào metadata. RP/OP baseline [FUNC-02] có log `ONBOARDING_REVISION_REQUEST` và notification `ONBOARDING_REVISION_REQUESTED` khi referrer đã mất. Onboarding Doctrine, phần chi tiết Mục IX đề xuất `CLAN_INVITATION`, `CLAN_JOIN_REQUEST` |
+| NOP nộp hồ sơ (PR4) | Chuyển `SUBMITTED` hoặc `DISPUTED` và gửi thông báo cho Ban Quản trị dòng họ (`NOP-BPA-001` Mục 2) | Log `ONBOARDING_SUBMIT`; notification `ONBOARDING_SUBMITTED`, `ADMIN_ACTION_REQUIRED` tới CLAN_ADMIN (Onboarding Doctrine, phần chi tiết Mục X.4) |
+| NOP `NEEDS_REVISION` | Lưu bút phê vào `revision_history[]`, hạn 72h (`NOP-AMEND-003` DELTA-10, DELTA-11). Không nêu thông báo hoặc BPL khi Admin trả lại | Log `ONBOARDING_REVISION_REQUEST`; notification `ONBOARDING_REVISION_REQUESTED` tới User (Onboarding Doctrine, phần chi tiết Mục X.5) |
+| Guest nộp lại | Backend tự động gửi thông báo in-app và/hoặc email (nếu kênh đã bật) tới toàn bộ `CLAN_ADMIN` của tenant (`NOP-AMEND-003` DELTA-14, tham chiếu `notifications`; AC-AMEND-15). Không nêu `correlation_id` | SRPF Mục 4, 6, 9.3–9.4: Action mới → Correlation mới → BPL; communication đi qua Orchestrator với cùng Correlation |
+| NOP `APPROVE` | Transaction trong `NOP-DA-001` Mục 2 liệt kê `members`, `addresses`, `user_member_links`, `MFO_BOOTSTRAP_SEED`; **không liệt kê** BPL, audit hay notification | Onboarding Doctrine, phần chi tiết Mục X.6, XII: transaction duyệt gồm business log, audit log, `notifications`, `notification_recipients`; thông báo `ONBOARDING_APPROVED` |
+| NOP từ chối / `SOFT_REJECTED` / `REOPEN` | Quá 72h tự chuyển `SOFT_REJECTED` khi mở trang hoặc gọi API nộp lại (`NOP-AMEND-003` DELTA-10); không nêu ledger hay thông báo | `ONBOARDING_REJECT`, `ONBOARDING_CASE_EXPIRE`, `ONBOARDING_CASE_REOPEN` (Onboarding Doctrine Mục XV.1); `ONBOARDING_REJECTED` (phần tóm lược Mục VIII); `USER_REJECTED` bắt buộc IN_APP (Pivot Phần VII Mục 5) |
+| Liên hệ `CLAN_ADMIN` trước khi khai | `/onboarding/connect` tùy chọn, hiển thị Zalo/Telegram/WhatsApp qua `tenant_social_spaces` (`NOP-AMEND-003` DELTA-13) | Khớp với Tier 2 tùy chọn của Pivot; các kênh này không thay thế thông báo chính thức |
+| Cửa hứng NOP → MFO | Ghi log `anchor_level`/`anchor_type`, `mfo_flow_id`, correlation_id (handoff V1.2 Mục 6.4); không nêu tên bảng log và không nêu Communication Ledger | Prisma Doctrine Mục 6.2, 7.1 |
+| MFO Cửa 1 / Cửa 2 | Mọi chuyển dịch ở Cửa 1 và Cửa 2 ghi `attempt_no`, `correlation_id`, BPL và `audit_logs`; `SAVE_DRAFT` không sinh correlation; nộp Cửa 1 phát thông báo tới Admin (`BFA/MFO/MFO Core Lifecycle 2.0.md` Phần 2 Mục 6 và báo cáo SRPF). Adaptive auto-advance ghi `submission_history` và `audit_logs` (`PLAN-MFO-2026-IMPLEMENTATION-V3.0.md` Mục 2.3). Lô `DRAFT` hết grant → `CANCELLED` và gửi thông báo cho EU (`PLAN-MFO-2026-IMPLEMENTATION-BPMN-V1.7.md` Mục 6) | SRPF Mục 4: mỗi Correlation phải ghi vào Business Ledger; communication (nếu có) qua Orchestrator, cùng Correlation |
+| MFO Cửa 2 ghi sổ | `executeGate2DbMutation` ghi `self_approved: true` vào `business_process_logs` khi tự duyệt; tạo `members`, `marriages`, `citations`, `parentages`, `evidence_links` (`PLAN-MFO-2026-UNIFIED-E2E-IMPL-V2.3-FINAL.md` Mục 3.3). Danh sách bước này không nêu audit trước/sau cho từng bảng hoặc notification | Prisma Doctrine Mục 7.2 (Tree operation), 8.2 |
+| Family Tree Doctrine | TFD P-09: thay đổi quan trọng phải có người thực hiện, thời điểm, nội dung trước/sau và lý do hoặc tham chiếu yêu cầu sửa đổi (`TFD-001` P-09). FTDI 1.0.5 Mục 4.1 xếp `audit_logs` vào lớp Governance; Mục 6.4 yêu cầu Service Mapper của OP inject audit log khi đồng bộ `parentages` | `citations` / `Source` cho biết quan hệ phả hệ **dựa trên chứng cứ nào**; BPL và audit cho biết **ai đã xử lý và dữ liệu đổi thế nào**. Hai loại vết bổ sung cho nhau. Quyền phát tin toàn tộc thuộc Trưởng tộc / Hội đồng (VOL I-02 Mục 6.2); điểm vinh danh của Communication & Honor Domain không được dùng để cấp quyền hay duyệt (VOL II-07 INV-01) |
+
+Lịch sử bút phê và yêu cầu hiển thị lịch sử cho EU / Admin: xem [07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md](./07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md) Mục 2–4.
+
+**Khoảng trống tài liệu cần kiểm tra.** Các đặc tả lõi của NOP (`NOP-BPA-001`, `NOP-DA-001`, `NOP-IP-001`, `NOP-UXD-001`, `NOP-HANDOVER-001`, `NOP-AMEND-001..003`; cả bản `.md` và `.docx`) **không nhắc đến Business Ledger hay Communication Ledger** và không nêu `business_process_logs` hay `correlation_id`; chỉ `NOP-AMEND-003` DELTA-14 nhắc bảng `notifications`, còn `NOP_Amendment_DEDUP-Final.md` có yêu cầu ghi audit/BPL. Handoff V1.2 và các đặc tả MFO hiện hành (BPMN 1.7, Unified 5L V3.2, E2E SPEC V2.3, E2E IMPL V2.3) không quy định Communication Ledger cho từng sự kiện Cửa 1 / Cửa 2. Chỉ các tài liệu MFO cũ hơn nhắc điều này: `BFA/MFO/MFO Core Lifecycle 2.0.md` (Communication Hook) và bản phác thảo `BFA/MFO/Đặc tả Chu trình Trình và Thẩm tra Khung 5L.md` (`src/modules/mfo/mfo.ledger.js`). Vì vậy, **Bước 2 bắt buộc rà soát code BE** để xác định NOP, cửa hứng và MFO có thực sự ghi hai sổ hay không.
+
+**Các khác biệt giữa tài liệu nguồn (chưa chọn phương án; liên quan G-24):**
+
+| # | Khác biệt | Nguồn |
+| :--- | :--- | :--- |
+| L-01 | Phạm vi `correlation_id`: theo cả hồ sơ hay theo từng Action; cửa hứng dùng correlation để chống trùng | Xem bảng phạm vi ở trên; G-19 |
+| L-02 | Kênh chính thức: Comm ADR 03/06 và Prisma Doctrine 25/06 còn nêu Zalo, Telegram (Prisma Mục 6.3); Pivot 07/06 chỉ coi IN_APP, WEB_PUSH, EMAIL là chính thức; VOL II-07 dùng SMS/PUSH/EMAIL/VOICE | Comm ADR Mục 3.3; Pivot Phần I; Prisma Doctrine Mục 6.3; VOL II-07 Mục 4.2 |
+| L-03 | Cơ chế lưu: EGAL dùng 3 bảng notification và không tạo outbox riêng; Serie B dùng thực thể `CommunicationLedgerEntry`, `OutboundMessage`, bảng `communication_ledger`, bảng `business_ledger` và Outbox cục bộ. Post-OP 2.2.2 cấm tạo bảng `business_ledger` song song trong lát đó | Prisma Doctrine Mục 9.1; RP/OP baseline [NFR-01]; VOL II-06 Mục 10; VOL II-07 Mục 3.3, ADR-06, ADR-08; Post-OP 2.2.2 Mục 2 |
+| L-04 | Mô hình trường notification: Comm ADR tách recipient, dùng `message`, `severity`; ví dụ Prisma Doctrine ghi trực tiếp `notifications.user_id`, `content`, `level`, `correlation_id`, `tenant_id` | Comm ADR Mục 14.7; Prisma Doctrine Mục 9.2 |
+| L-05 | Transaction: Prisma Doctrine Mục 6.3 ghi notification record "nên" tạo trong transaction; Onboarding Doctrine, phần chi tiết Mục XII, bắt buộc `notifications` và `notification_recipients` trong transaction Approve + Merge; VOL II-07 ADR-01/ADR-05 nhấn mạnh truyền thông bất đồng bộ | Các mục tương ứng |
+| L-06 | Cửa ghi tập trung: Post-OP 2.2.2 (DRAFT-2) cấm module gọi trực tiếp `tx.business_process_logs.create` hoặc `notifications.create`; ví dụ mẫu của Prisma Doctrine Mục 11.2 dùng trực tiếp các lệnh này | Post-OP 2.2.2 Mục 4–6; Prisma Doctrine Mục 11.2 |
+| L-07 | Ý nghĩa `attempt_no`: số lần retry (Prisma Doctrine Mục 5.2, 12.1); thứ tự nhiều dòng BPL trong cùng request (BL Handover Mục 3); số vòng thẩm tra theo `correlation_id` (MFO Core Lifecycle 2.0 Phần 1 Mục VI) | Các mục tương ứng |
+| L-08 | Hash chain là yêu cầu của Serie B nhưng vẫn là nợ kỹ thuật trong bản bàn giao 01/09/2026 | VOL II-06 Mục 6.4, ADR-05; BL Handover Mục 5 |
+| L-09 | Onboarding Doctrine 24/06 tạo Member dự bị / nhánh dự bị trước khi duyệt; NOP INV-NOP-03 và RP/OP baseline [ARCH-01] cấm việc này | Onboarding Doctrine Mục I, IV; `NOP-BPA-001` Mục 1 |
+| L-10 | Audit action: Prisma Doctrine dùng `UPDATE`, DEDUP dùng `UNLINK_USER`, MFO Core Lifecycle 2.0 và C6 dùng `THEM_MOI` / `CAP_NHAT` / `XOA` | Prisma Doctrine Mục 8.1; DEDUP Mục 3.3; Core Lifecycle 2.0 Phần 1 Mục VI; C6 Mục 6 |
+| L-11 | Các tài liệu ledger đã rà chủ yếu mô tả thông báo gửi đi; không mô tả sổ riêng cho tin nhắn đến (inbound) từ Zalo/SMS/email | Comm ADR Mục 14; Prisma Doctrine Mục 9; Pivot |
+
+**Điểm kiểm tra cho Bước 2 (BE & FE):**
+
+| Mã | Điểm kiểm tra |
+| :--- | :--- |
+| LC-01 | BE: duyệt, trả lại, từ chối, nộp lại, REOPEN và tự chuyển `SOFT_REJECTED` của NOP có ghi `business_process_logs` và `audit_logs` trong cùng transaction với thay đổi trạng thái không? |
+| LC-02 | BE: cửa hứng lưu log handoff vào bảng nào; `correlation_id` nào được chuyển tiếp sang MFO; truy ngược từ lô MFO Cửa 2 về hồ sơ NOP bằng khóa nào (L-01)? |
+| LC-03 | BE: mọi chuyển dịch MFO Cửa 1 / Cửa 2, kể cả trả lại và auto-advance, có BPL không; Cửa 2 có `audit_logs` với `old_data` / `new_data` cho các bảng phả hệ không? |
+| LC-04 | BE: ghi ledger lỗi thì transaction có rollback không; còn caller nào ghi ledger ngoài `tx` không (BL Handover Mục 4–5)? |
+| LC-05 | **BE: kiểm tra Communication Ledger**, vì đặc tả NOP/MFO chưa quy định đầy đủ — xác định với từng sự kiện NOP (nộp, trả lại, nộp lại, duyệt, từ chối, OTP, referrer) và MFO (Cửa 1, Cửa 2, trả lại, duyệt) có lưu `notifications` không, thông báo có đi qua Orchestrator không, có `correlation_id` khớp BPL và `tenant_id` đúng không. |
+| LC-06 | BE: gửi email / web push / Zalo có xảy ra sau commit không; lỗi provider có làm rollback hoặc mất notification không; retry có gửi trùng không; kênh sử dụng thực tế theo Comm ADR, Pivot hay Serie B (L-02)? |
+| LC-07 | BE: tenant isolation của cả ba sổ, kể cả background worker và Multi-Home `CTX-04`; metadata có chứa OTP, token hoặc dữ liệu nhạy cảm không (G-21, G-27)? |
+| LC-08 | BE: không có đường sửa / xóa cứng ledger; `process_type` của NOP và MFO có đủ trong enum DB, enum Prisma và validator không? |
+| LC-09 | FE: timeline cho EU / Admin có hiển thị đầy đủ các vòng và trạng thái thông báo không; UI có chỉ đọc lịch sử hay còn phụ thuộc trạng thái khác (xem 07)? |
 
 ## 8. Bất biến NOP (INV-NOP)
 
