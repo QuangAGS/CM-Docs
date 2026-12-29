@@ -208,3 +208,7 @@ Amendment 4: `is_clan` do "Hệ thống" gán, "EU không chọn". Amendment 5: 
 ### G-29 — Fallback mặc định ANC-0 (Trung bình)
 
 Handoff Mục 2: "`nopHandoff.service.js` (thực tế) | Dùng trường phẳng `spaf.anchor_type` (mặc định `'ANC-0'`)". Mục 6.5: "Tuyệt đối không fallback âm thầm sang `UNANCHORED_5L` hoặc `ANCHORED`". **Bước 2:** kiểm tra giá trị mặc định `'ANC-0'` đã được bỏ chưa.
+
+## 3. Liên kết tới đối chiếu tuân thủ SRPF
+
+Kết quả đối chiếu tài liệu NOP và MFO với SRPF nằm tại [07 Mục 6](./07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md): NOP không trích dẫn SRPF; MFO chỉ trích dẫn trong một số tài liệu (Core Lifecycle 2.0, Core Amendment 1, PLAN V3.0). Cả hai đều có vòng trả lại / nộp lại nhưng chưa quy định đầy đủ Correlation theo từng Action, BPL và Communication Ledger. Bước 2 kiểm tra thêm `SRPF-01`..`SRPF-10`, liên quan tới G-04, G-05, G-11, G-12, G-14, G-19, G-20, G-21, G-24, G-27 và L-01..L-11. Danh sách G-01..G-29 giữ nguyên mã.
