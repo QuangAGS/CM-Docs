@@ -1,15 +1,15 @@
 # AMEND-MFO-2026-02 — Cửa hứng NOP → MFO & Phân loại điểm neo rõ ràng
 
 * PATH: BFA/MFO/AMEND-MFO-2026-02-NOP-HANDOFF-GATE.md
-* DATETIME: 2026-12-26T22:55:00+07:00
-* VERSION: V1.1 (bổ sung QX Guard)
+* DATETIME: 2026-12-26T23:17:00+07:00
+* VERSION: V1.2 (bổ sung quy tắc đọc anchor_level ?? anchor_type)
 * STATUS: Frozen
 * SCOPE: Handoff từ NOP (SPAF / MFO_BOOTSTRAP_SEED) sang MFO 5L Pipeline
 * THAM CHIẾU:
   - NOP-BPA-001 v3.1.0 FINAL FROZEN (ANC-0..4)
   - NOP-DA-001 v3.1.0 FINAL FROZEN (anchor_spec trong SPAF)
   - PLAN-MFO-2026-UNIFIED-E2E-SPEC
-  - mfo.seed.js, mfo.gate2.js hiện tại
+  - nopHandoff.service.js, mfo.seed.js, mfo.gate2.js hiện tại
 
 ---
 
@@ -17,7 +17,7 @@
 
 Thiết lập một **cửa hứng (handoff gate)** rõ ràng giữa NOP và MFO.
 
-Cửa hứng nhận kết quả đã phân loại của NOP (`anchor_level` trong SPAF + seed), ánh xạ thành flow MFO tương ứng, và kích hoạt đúng luồng xử lý. MFO không còn suy diễn lại loại điểm neo.
+Cửa hứng nhận kết quả đã phân loại của NOP (`anchor_level` / `anchor_type` trong SPAF + seed), ánh xạ thành flow MFO tương ứng, và kích hoạt đúng luồng xử lý. MFO không còn suy diễn lại loại điểm neo.
 
 Mục tiêu:
 - Tôn trọng frozen baseline của NOP.
@@ -34,13 +34,14 @@ Mục tiêu:
 | MFO code | `lotMode` (ANCHORED / UNANCHORED / CLAN_SETUP) + `anchorRelationType` | Phân loại rời, không map 1-1 |
 | mfo.seed.js | UN_EP / EP_LOCKED / CLAN_SETUP / MANUAL | Chưa gắn chặt với ANC |
 | mfo.gate2.js | UNANCHORED bắt buộc `resolvedAnchorMemberId` | Lệch với thiết kế ANC-0 (cụm độc lập) |
+| nopHandoff.service.js (thực tế) | Dùng trường phẳng `spaf.anchor_type` (mặc định `'ANC-0'`) | Chưa đồng bộ hoàn toàn với cấu trúc `anchor_spec.anchor_level` của DA-001 |
 
 Hệ quả: pipeline NOP → MFO dễ lệch baseline, pure ANC-0 không được xử lý đúng, khó kiểm thử và mở rộng.
 
 ## 3. Phạm vi
 
 **Trong phạm vi:**
-- Cửa hứng nhận kết quả NOP (SPAF `anchor_spec.anchor_level` + MFO_BOOTSTRAP_SEED).
+- Cửa hứng nhận kết quả NOP (SPAF `anchor_level` / `anchor_type` + MFO_BOOTSTRAP_SEED).
 - Ánh xạ rõ ràng 6 cấp ANC → flow MFO.
 - Điều chỉnh Gate 2 tôn trọng flow đã chọn (đặc biệt ANC-0).
 - Fail-Closed, Idempotency, persistence của `mfo_flow_id`.
@@ -59,7 +60,7 @@ NOP APPROVE
     ▼
 ┌─────────────────────────────────────┐
 │  Cửa hứng NOP → MFO (handoff gate)  │
-│  - Đọc anchor_level từ SPAF/seed    │
+│  - Đọc anchor_level ?? anchor_type  │
 │  - Fail-Closed nếu không hợp lệ     │
 │  - Map → mfo_flow_id + lotMode      │
 │  - Kiểm tra Idempotency             │
@@ -89,7 +90,12 @@ Cửa hứng chỉ làm **phân loại + kích hoạt**. Logic Gate 1/2 vẫn n�
 Tạo hàm (ví dụ trong `mfo.payload.js` hoặc service handoff):
 
 ```js
-function resolveMfoFlowFromNop(anchorLevel, seed) {
+function resolveMfoFlowFromNop(anchorLevelOrType, seedOrSpaf) {
+  // 0. Đọc trường ưu tiên để khớp tuyệt đối với SPAF hiện hành:
+  //    raw = anchor_level
+  //       ?? anchor_spec?.anchor_level
+  //       ?? anchor_type
+  //    (áp dụng cho cả seed và spaf)
   // 1. Chuẩn hóa + map alias (nếu có) về mã ANC chuẩn theo bảng Mục 5
   //    Các alias được chấp nhận:
   //    - UNANCHORED_5L  → ANC-0
@@ -113,7 +119,7 @@ function resolveMfoFlowFromNop(anchorLevel, seed) {
 - Seed mode phản ánh đúng flow đã resolve (UN_EP cho ANC-0, EP_LOCKED cho các cấp đã neo, CLAN_SETUP cho ROOT).
 
 ### 6.4. Audit
-Mọi handoff ghi log: `anchor_level` gốc, `mfo_flow_id` đã kích hoạt, correlation_id.
+Mọi handoff ghi log: `anchor_level`/`anchor_type` gốc, `mfo_flow_id` đã kích hoạt, correlation_id.
 
 ### 6.5. Fail-Closed tại cửa hứng
 - Hàm `resolveMfoFlowFromNop` phải nhận cả mã ANC chuẩn lẫn các alias phổ biến mà NOP có thể gửi:
@@ -123,12 +129,21 @@ Mọi handoff ghi log: `anchor_level` gốc, `mfo_flow_id` đã kích hoạt, co
   - `PARENT_ANCHOR` → ANC-3
   - `ANCESTOR_ANCHOR` → ANC-4
   - `CLAN_SETUP` → ANC-ROOT
+- Nguồn đọc ưu tiên (để khớp tuyệt đối với code hiện tại `nopHandoff.service.js` dùng `anchor_type` và DA-001 dùng `anchor_level`):
+  ```js
+  const raw = seed?.anchor_level
+    ?? seed?.anchor_spec?.anchor_level
+    ?? seed?.anchor_type
+    ?? spaf?.anchor_level
+    ?? spaf?.anchor_spec?.anchor_level
+    ?? spaf?.anchor_type;
+  ```
 - Sau khi chuẩn hóa/map alias, nếu giá trị vẫn là `null`, rỗng, hoặc không thuộc tập `{ANC-0, ANC-1, ANC-2, ANC-3, ANC-4, ANC-ROOT}`: từ chối handoff, trả lỗi chuẩn `INVALID_NOP_ANCHOR_LEVEL`.
 - Tuyệt đối không fallback âm thầm sang `UNANCHORED_5L` hoặc `ANCHORED`.
 
 ### 6.6. Persistence của mfo_flow_id
 - `mfo_flow_id` phải được lưu bền vững trong seed payload (hoặc trường `meta` / `seed_payload`) tại thời điểm handoff.
-- Gate 2 (có thể chạy bất đồng bộ) đọc lại giá trị đã lưu, không suy diễn lại từ `anchor_level`.
+- Gate 2 (có thể chạy bất đồng bộ) đọc lại giá trị đã lưu, không suy diễn lại từ `anchor_level`/`anchor_type`.
 
 ### 6.7. Idempotency
 - Cửa hứng phải chống kích hoạt trùng theo `correlation_id` hoặc `op_case_id`.
@@ -154,21 +169,22 @@ Mọi handoff ghi log: `anchor_level` gốc, `mfo_flow_id` đã kích hoạt, co
 3. ANC-1 không tạo member mới thừa.
 4. ANC-2 / ANC-3 / ANC-4 kích hoạt đúng relation type.
 5. ANC-ROOT đi vào luồng CLAN_SETUP.
-6. Log audit chứa `anchor_level` gốc và `mfo_flow_id`.
+6. Log audit chứa `anchor_level`/`anchor_type` gốc và `mfo_flow_id`.
 7. Các case đã neo vẫn qua Gate 2 bình thường như hiện tại.
-8. `anchor_level` không hợp lệ → trả `INVALID_NOP_ANCHOR_LEVEL`, không tạo seed.
+8. `anchor_level`/`anchor_type` không hợp lệ → trả `INVALID_NOP_ANCHOR_LEVEL`, không tạo seed.
 9. Gọi lại handoff cùng `correlation_id` / `op_case_id` không tạo seed/plan trùng.
 10. ANC-0 thiếu `granted_generation` → từ chối tại cửa hứng.
+11. Hàm resolve đọc đúng theo thứ tự `anchor_level ?? anchor_spec?.anchor_level ?? anchor_type`.
 
 ## 9. Thứ tự triển khai đề xuất
 
-1. Thêm hàm `resolveMfoFlowFromNop` (kèm Fail-Closed).
+1. Thêm hàm `resolveMfoFlowFromNop` (kèm Fail-Closed + đọc `anchor_level ?? anchor_type`).
 2. Gắn cửa hứng tại điểm nhận seed từ NOP (entry của seed hoặc Gate 1).
 3. Lưu `mfo_flow_id` bền vững vào seed payload.
 4. Điều chỉnh điều kiện trong `mfo.gate2.js` cho nhánh UNANCHORED_5L.
 5. Cập nhật `mfo.seed.js` để phản ánh flow.
 6. Bổ sung kiểm tra Idempotency và `granted_generation`.
-7. Bổ sung test case cho 6 cấp ANC + các trường hợp lỗi.
+7. Bổ sung test case cho 6 cấp ANC + các trường hợp lỗi (bao gồm cả `anchor_type` only).
 8. Freeze amendment sau khi UAT.
 
 ## 10. Ghi chú
@@ -180,6 +196,6 @@ Cụm ANC-0 sau Gate 2 là cụm nổi hợp lệ. Việc gắn vào cây chính
 
 ---
 
-*STATUS: Draft — chờ review trước khi freeze.*  
-*Ngày soạn: 2026-12-26*  
-*Phiên bản V1.1: bổ sung Fail-Closed, Persistence, Idempotency, granted_generation, ghi chú đường neo sau, và map alias rõ ràng trong resolveMfoFlowFromNop.*
+*STATUS: Frozen*  
+*Ngày cập nhật: 2026-12-26*  
+*Phiên bản V1.2: bổ sung quy tắc đọc ưu tiên `anchor_level ?? anchor_spec?.anchor_level ?? anchor_type` (Fail-Closed) để khớp tuyệt đối với SPAF hiện hành trong `nopHandoff.service.js` và cấu trúc chuẩn của NOP-DA-001.*
