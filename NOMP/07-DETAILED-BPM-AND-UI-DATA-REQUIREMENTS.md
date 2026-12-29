@@ -194,7 +194,7 @@ stateDiagram-v2
 
 #### (b) Yêu cầu chuẩn NOMP bắt buộc
 
-1. Không chọn bộ tên trạng thái thay cho G-12; Bước 2 xác định bộ đang dùng trong `schema.prisma` và API, rồi lập bảng ánh xạ giữa ba bộ.
+1. **Quyết định Baseline đã chốt (G-12):** Dùng **6 trạng thái** (`DRAFT`, `PENDING`, `UNDER_REVIEW`, `NEEDS_REVISION`, `APPROVED`, `REJECTED`) + **3 cờ** (`plan_ok`, `result_submitted`, `result_ok`) làm chuẩn đối chiếu chính cho MFO; Bước 2 đối chiếu `schema.prisma`, SRPF definitions và API/FE với chuẩn này và lập bảng ánh xạ nếu còn nơi dùng bộ tên khác.
 2. Dù dùng bộ tên nào, vòng lặp phải giữ được ngữ nghĩa ở Mục 1.5.
 
 ### 1.4. Kho Cụm Dự bị `provisional_trees`
@@ -488,7 +488,7 @@ Nguyên tắc: thiếu lịch sử hoặc thiếu phản hồi theo mục thì *
 
 | Gap | Liên quan tới NOMP-07 | Điểm cần kiểm tra ở Bước 2 |
 | :--- | :--- | :--- |
-| G-12 | Ba bộ trạng thái MFO khác nhau | Bộ trạng thái trong `schema.prisma` / API; ánh xạ sang ngữ nghĩa vòng lặp Mục 1.5 |
+| G-12 *(Đã quyết định)* | **Đã chốt:** 6 trạng thái + 3 cờ (`plan_ok`, `result_submitted`, `result_ok`) làm chuẩn chính | Đối chiếu `schema.prisma` / API / FE theo chuẩn 6 trạng thái + 3 cờ |
 | G-04, G-05 | `provisional_trees` và các mô hình cụm chưa neo | Có vòng trả lại / lịch sử bút phê cho cụm dự bị không |
 | G-06 | `granted_generation` cho ANC-0 | Màn Cửa 1 hiển thị / chốt `granted_generation` (Hợp đồng 3 điểm iv) |
 | G-11 | Gate 1 của CLAN_SETUP | ANC-ROOT có vòng Cửa 1 và lịch sử bút phê không |

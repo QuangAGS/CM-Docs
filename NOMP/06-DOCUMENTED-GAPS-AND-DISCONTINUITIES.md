@@ -9,13 +9,24 @@ Mức độ:
 - **Trung bình**: gây hiểu sai khi triển khai hoặc kiểm thử, cần chốt baseline.
 - **Thấp**: vấn đề thuật ngữ, trạng thái tài liệu, tính đầy đủ của tài liệu.
 
+## 0. Quyết định Baseline đã chốt (Hybrid — Baseline cho Bước 2)
+
+Người phê chuẩn chọn phương án **Hybrid** và chốt 4 quyết định chuẩn hóa dưới đây (ngày 2026-12-29) làm **Baseline chính thức cho Bước 2 (Review code BE & FE)**:
+
+| Mã Gap | Trạng thái | Quyết định đã chốt (Baseline Bước 2) |
+| :--- | :---: | :--- |
+| **G-01** | **Đã quyết định** | Giữ chuẩn `ANC-2 = SPOUSE_ANCHOR`, `ANC-3 = PARENT_ANCHOR` (theo `NOP-BPA-001`, `NOP-IP-001`, Handoff V1.2; bác bỏ đảo nhãn ở `NOP-AMEND-002` DELTA-06). |
+| **G-02** | **Đã quyết định** | Khi hạ cấp `DOWNGRADE_TO_ANC0`, bắt buộc ghi đè **cả `anchor_level` lẫn `anchor_type`** về `'ANC-0'`. |
+| **G-03** | **Đã quyết định** | Áp dụng ngoại lệ `UNANCHORED_5L` (`ANC-0`): **không bắt buộc `resolvedAnchorMemberId` tại Cửa 2** (các lô `UNANCHORED` khác vẫn Fail-Closed bắt buộc điểm neo). |
+| **G-12** | **Đã quyết định** | Dùng **6 trạng thái** (`DRAFT`, `PENDING`, `UNDER_REVIEW`, `NEEDS_REVISION`, `APPROVED`, `REJECTED`) + **3 cờ** (`plan_ok`, `result_submitted`, `result_ok`) làm chuẩn đối chiếu chính cho MFO. |
+
 ## 1. Bảng tổng hợp
 
 | ID | Mức | Chủ đề | Tóm tắt |
 | :--- | :---: | :--- | :--- |
-| G-01 | Cao | Nhãn ANC-2 / ANC-3 | NOP-AMEND-002 DELTA-06 đảo nghĩa ANC-2 và ANC-3 so với BPA, IP, audit và handoff |
-| G-02 | Cao | Hạ cấp về ANC-0 | Hạ cấp chỉ đổi `anchor_type`; cửa hứng đọc `anchor_level` trước |
-| G-03 | Cao | Neo ở Cửa 2 cho ANC-0 | RBAC V1.3 / Unified 5L bắt `resolvedAnchorMemberId` cho lô UNANCHORED; handoff V1.2 miễn cho `UNANCHORED_5L` |
+| G-01 | Cao *(Đã quyết định)* | Nhãn ANC-2 / ANC-3 | **Đã quyết định:** Giữ chuẩn `ANC-2 = SPOUSE_ANCHOR`, `ANC-3 = PARENT_ANCHOR` (bác bỏ đảo nhãn DELTA-06) |
+| G-02 | Cao *(Đã quyết định)* | Hạ cấp về ANC-0 | **Đã quyết định:** `DOWNGRADE_TO_ANC0` bắt buộc ghi đè cả `anchor_level` lẫn `anchor_type` về `'ANC-0'` |
+| G-03 | Cao *(Đã quyết định)* | Neo ở Cửa 2 cho ANC-0 | **Đã quyết định:** Ngoại lệ `UNANCHORED_5L` (`ANC-0`) không bắt buộc `resolvedAnchorMemberId` tại Cửa 2 |
 | G-04 | Cao | Mô hình cụm chưa neo | Ít nhất 5 cách lưu cụm chưa neo khác nhau trong tài liệu |
 | G-05 | Cao | Điều kiện lên Cửa 2 của cụm dự bị | `provisional_trees` cần `resolved_anchor_member_id` để `READY_FOR_GATE2`; cụm nổi ANC-0 của handoff không cần neo |
 | G-06 | Cao | `granted_generation` cho ANC-0 | Handoff bắt NOP cấp `granted_generation`; không tài liệu NOP nào định nghĩa trường này |
@@ -24,7 +35,7 @@ Mức độ:
 | G-09 | Trung bình | Seed mode | 5 Seed Context / seed mode của MFO chưa được ánh xạ đầy đủ với 6 ANC |
 | G-10 | Trung bình | Trạng thái `members` | `DU_BI` sau NOP APPROVE, `CHINH_THUC` sau Cửa 2, root ANC-0 `CHINH_THUC` |
 | G-11 | Trung bình | Gate 1 của CLAN_SETUP | BPMN 1.7 "Qua 2 cửa"; handoff và E2E V2.1 "auto-pass Gate 1" |
-| G-12 | Trung bình | Máy trạng thái MFO | Ba bộ trạng thái khác nhau (Doctrine 3.0, Unified 5L/BPMN 1.7, `provisional_trees`) |
+| G-12 | Trung bình *(Đã quyết định)* | Máy trạng thái MFO | **Đã quyết định:** Dùng 6 trạng thái + 3 cờ (`plan_ok`, `result_submitted`, `result_ok`) làm chuẩn đối chiếu chính |
 | G-13 | Thấp | Trùng mã amendment | `AMEND-MFO-2026-02` dùng cho cả ENTITY-RESOLUTION và NOP-HANDOFF-GATE |
 | G-14 | Thấp | Trạng thái ESAP | Chuỗi trạng thái `FINAL-FROZENDRAFT` không rõ là Frozen hay Draft |
 | G-15 | Trung bình | `anchorRelationType`, `requireAnchorAtGate2` | Handoff không có bảng giá trị theo từng ANC |
@@ -45,7 +56,9 @@ Mức độ:
 
 ## 2. Chi tiết
 
-### G-01 — Đảo nhãn ANC-2 / ANC-3 (Cao)
+### G-01 — Đảo nhãn ANC-2 / ANC-3 (Cao — Đã quyết định)
+
+> **Trạng thái: Đã quyết định (Baseline Bước 2).** Giữ chuẩn **`ANC-2 = SPOUSE_ANCHOR`**, **`ANC-3 = PARENT_ANCHOR`** (bác bỏ đảo nhãn trong `NOP-AMEND-002` DELTA-06). Bước 2 đối chiếu và chỉnh code FE/BE NOP nếu còn lệch theo DELTA-06.
 
 - `NOP-BPA-001` v3.1.0 Mục 2: ANC-2 = SPOUSE_ANCHOR (Vợ/Chồng); ANC-3 = PARENT_ANCHOR (Cha/Mẹ).
 - `NOP-IP-001` UAT-05: "ANC-2 (Vợ/Chồng đã khuất) & ANC-3 (Cha đã khuất)".
@@ -54,14 +67,18 @@ Mức độ:
 - Hệ quả: nếu FE/BE NOP theo AMEND-002, một hồ sơ nối qua vợ/chồng có thể mang mã ANC-3 và bị cửa hứng map thành `PARENT_ANCHOR`.
 - **Bước 2:** kiểm tra mã ANC mà FE `/onboarding/nop` gửi cho từng vai trò, và mã mà `nopHandoff.service.js` / `resolveMfoFlowFromNop` nhận.
 
-### G-02 — Hạ cấp về ANC-0 có thể bị bỏ qua (Cao)
+### G-02 — Hạ cấp về ANC-0 có thể bị bỏ qua (Cao — Đã quyết định)
+
+> **Trạng thái: Đã quyết định (Baseline Bước 2).** Khi Admin thực hiện hạ cấp `DOWNGRADE_TO_ANC0`, hệ thống **bắt buộc ghi đè cả `anchor_level` lẫn `anchor_type`** về `'ANC-0'`. Bước 2 kiểm tra và vá nếu code mới chỉ đổi `anchor_type`.
 
 - NOP-AMEND-002 Mục 3.2: khi Admin hạ cấp, "`anchor_type` được hạ cấp từ ANC-2/3/4 về `'ANC-0'`", `anchor_resolution_status = 'DOWNGRADED_TO_ANC0'`, `approvedAnchorMemberId = null`. Không nói `anchor_level` có đổi hay không.
 - Handoff V1.2 Mục 6.5 đọc `anchor_level` trước `anchor_type`.
 - Hệ quả: nếu `anchor_spec.anchor_level` vẫn là ANC-2/3/4, cửa hứng sẽ kích hoạt flow đã neo dù Admin đã hạ cấp.
 - **Bước 2:** kiểm tra khi `DOWNGRADE_TO_ANC0`, những trường nào được ghi lại; kiểm tra cửa hứng có xét `anchor_resolution_status` không.
 
-### G-03 — Yêu cầu điểm neo ở Cửa 2 cho lô UNANCHORED (Cao)
+### G-03 — Yêu cầu điểm neo ở Cửa 2 cho lô UNANCHORED (Cao — Đã quyết định)
+
+> **Trạng thái: Đã quyết định (Baseline Bước 2).** Áp dụng ngoại lệ **`UNANCHORED_5L` (`ANC-0`) không bắt buộc `resolvedAnchorMemberId` tại Cửa 2** (Root Line 0 ghi sổ độc lập, `father_id/mother_id = null`, `generation = granted_generation`). Các lô `UNANCHORED` khác vẫn Fail-Closed bắt buộc điểm neo. Bước 2 kiểm tra toàn bộ BE (`mfo.gate2.js`, `mfoResultProcess.definition.js`, `mfo.service.js`) và FE Cửa 2 theo chuẩn này.
 
 - RBAC V1.3: "Không ghi sổ lô `UN_EP` khi `resolvedAnchorMemberId == NULL`".
 - Handoff V1.2 Mục 2 ghi nhận hiện trạng: "`mfo.gate2.js` | UNANCHORED bắt buộc `resolvedAnchorMemberId` | Lệch với thiết kế ANC-0 (cụm độc lập)".
@@ -125,7 +142,9 @@ Mức độ:
 - E2E SPEC V2.1: "Auto-Pass Gate 1 ... dành riêng cho luồng `Clan-Setup`".
 - **Bước 2:** kiểm tra ANC-ROOT có qua Cửa 1 không.
 
-### G-12 — Máy trạng thái MFO (Trung bình)
+### G-12 — Máy trạng thái MFO (Trung bình — Đã quyết định)
+
+> **Trạng thái: Đã quyết định (Baseline Bước 2).** Dùng **6 trạng thái** (`DRAFT`, `PENDING`, `UNDER_REVIEW`, `NEEDS_REVISION`, `APPROVED`, `REJECTED`) + **3 cờ** (`plan_ok`, `result_submitted`, `result_ok`) làm chuẩn đối chiếu chính cho MFO. Bước 2 đối chiếu `schema.prisma`, SRPF definitions và API/FE với chuẩn 6 trạng thái + 3 cờ này.
 
 - MFO-DOCTRINE-3.0 (13/10/2026): "Chỉ có sáu trạng thái: DRAFT, PENDING, UNDER_REVIEW, NEEDS_REVISION, APPROVED, REJECTED" + cờ `plan_ok`, `result_submitted`, `result_ok`; tuyên bố thay thế Core 2.0 và Amendment 1–5.
 - BPMN 1.7 / Unified 5L V3.2 (29/11/2026): DRAFT, SUBMITTED_PLAN, NEEDS_REVISION_PLAN, PLAN_APPROVED, SUBMITTED_RESULT, NEEDS_REVISION_RESULT, APPROVED, CANCELLED, REJECTED.
@@ -185,7 +204,7 @@ Mục 2 có tiêu đề "12 CHỐT KIẾN TRÚC BẮT BUỘC TUÂN THỦ KHI VI�
 
 ### G-24 — Ưu tiên giữa các amendment (Trung bình)
 
-Không có quy tắc ưu tiên chung. Các xung đột G-01, G-03, G-11, G-12 cần người phê chuẩn chốt baseline.
+Không có quy tắc ưu tiên chung trong tài liệu gốc. Trong đó **G-01, G-02, G-03, G-12 đã được chốt Baseline (Hybrid)**; các xung đột còn lại như G-11 vẫn cần xác nhận ở Bước 2.
 
 ### G-25 — Gợi ý quan hệ sau APPROVE (Trung bình)
 

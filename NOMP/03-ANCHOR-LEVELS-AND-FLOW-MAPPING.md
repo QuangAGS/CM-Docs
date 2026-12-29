@@ -104,7 +104,7 @@ anchor_spec: {
 
 ### 7.3. Hạ cấp về ANC-0 (NOP-AMEND-002 DELTA-09, Mục 3.2)
 
-Khi Admin chọn "Không xác định điểm neo → Chuyển về cụm độc lập (ANC-0)": "`anchor_type` được hạ cấp từ ANC-2/3/4 về `'ANC-0'`", `anchor_resolution_status = 'DOWNGRADED_TO_ANC0'`, `approvedAnchorMemberId = null`. Vì cửa hứng đọc `anchor_level` **trước** `anchor_type`, xem Gap G-02.
+Khi Admin chọn "Không xác định điểm neo → Chuyển về cụm độc lập (ANC-0)": "`anchor_type` được hạ cấp từ ANC-2/3/4 về `'ANC-0'`", `anchor_resolution_status = 'DOWNGRADED_TO_ANC0'`, `approvedAnchorMemberId = null`. Vì cửa hứng đọc `anchor_level` **trước** `anchor_type`, xem Gap G-02. **Quyết định Baseline đã chốt (G-02):** `DOWNGRADE_TO_ANC0` bắt buộc ghi đè **cả `anchor_level` lẫn `anchor_type`** về `'ANC-0'`.
 
 ### 7.4. SPF 12 trường — hai danh sách khác nhau
 
@@ -137,4 +137,4 @@ Không tài liệu NOP nào (`NOP-BPA-001`, `NOP-DA-001`, các amendment NOP) nh
 | handoff V1.2 Mục 5, alias 6.5 | ANC-2 (SPOUSE_ANCHOR) → `SPOUSE_ANCHOR` | ANC-3 (PARENT_ANCHOR) → `PARENT_ANCHOR` |
 | **`NOP-AMEND-002` v3.1.4 DELTA-06** | **ANC-2 (PARENT_ANCHOR): Nối dưới Cha (CHA) hoặc Mẹ (ME)** | **ANC-3 (SPOUSE_ANCHOR): Nối qua Vợ hoặc Chồng (VO_CHONG)** |
 
-Xem Gap G-01.
+**Quyết định Baseline đã chốt (G-01):** Giữ chuẩn **`ANC-2 = SPOUSE_ANCHOR`**, **`ANC-3 = PARENT_ANCHOR`** (bác bỏ đảo nhãn DELTA-06 trong `NOP-AMEND-002`). Xem chi tiết tại [06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md — G-01](./06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md).

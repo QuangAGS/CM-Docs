@@ -77,7 +77,7 @@ ANC-0 sau Gate 2 là cụm nổi hợp lệ; CLAN_ADMIN gắn sau thủ công, t
 
 - `anchorRelationType` (Unified 5L V3.2): `AS_CHILD_OF_ANCHOR`, `AS_SPOUSE_OF_ANCHOR`, `AS_SIBLING_OF_ANCHOR`, `SAME_PERSON_AS_ANCHOR`. Handoff không lập bảng theo ANC (G-15).
 - `anchor_spec` (DA-001): `anchor_level`, `anchor_type`, `anchor_member_id`; AMEND-002 thêm `declared_anchor_role`, `anchor_resolution_status`.
-- NOP-AMEND-002 DELTA-06 đảo nhãn ANC-2/ANC-3 (G-01). Hạ cấp chỉ đổi `anchor_type` (G-02).
+- **Baseline đã chốt (Hybrid):** `G-01` giữ chuẩn `ANC-2 = SPOUSE_ANCHOR`, `ANC-3 = PARENT_ANCHOR`; `G-02` `DOWNGRADE_TO_ANC0` bắt buộc ghi đè cả `anchor_level` lẫn `anchor_type` về `'ANC-0'`; `G-03` miễn `resolvedAnchorMemberId` tại Cửa 2 cho `UNANCHORED_5L` (`ANC-0`).
 
 ## 4. Bất biến quản trị ([04](./04-GOVERNANCE-INVARIANTS.md))
 
@@ -105,12 +105,13 @@ Mã lỗi cửa hứng: `INVALID_NOP_ANCHOR_LEVEL`, `GRANTED_GENERATION_REQUIRED
 
 | ID | Mức | Nội dung |
 | :--- | :---: | :--- |
-| G-01 | Cao | AMEND-002 DELTA-06 đảo ANC-2 (PARENT) / ANC-3 (SPOUSE) |
-| G-02 | Cao | DOWNGRADE_TO_ANC0 chỉ đổi `anchor_type`, cửa hứng ưu tiên `anchor_level` |
-| G-03 | Cao | RBAC V1.3 bắt neo cho UN_EP; handoff miễn neo cho `UNANCHORED_5L` |
+| G-01 | Cao *(Đã quyết định)* | **Đã chốt:** Giữ chuẩn `ANC-2 = SPOUSE_ANCHOR`, `ANC-3 = PARENT_ANCHOR` |
+| G-02 | Cao *(Đã quyết định)* | **Đã chốt:** `DOWNGRADE_TO_ANC0` bắt buộc ghi đè cả `anchor_level` lẫn `anchor_type` |
+| G-03 | Cao *(Đã quyết định)* | **Đã chốt:** Ngoại lệ `UNANCHORED_5L` (`ANC-0`) không bắt buộc `resolvedAnchorMemberId` tại Cửa 2 |
 | G-04/G-05 | Cao | Nhiều mô hình cụm chưa neo; `provisional_trees` cần neo để `READY_FOR_GATE2` |
 | G-06 | Cao | `granted_generation` bắt buộc cho ANC-0 nhưng NOP không định nghĩa |
 | G-07 | Cao | INV-02 bắt `UNANCHORED_GRANT`; NOP ANC-0 không có grant |
+| G-12 | Trung bình *(Đã quyết định)* | **Đã chốt:** Dùng 6 trạng thái + 3 cờ (`plan_ok`, `result_submitted`, `result_ok`) làm chuẩn đối chiếu chính |
 | G-29 | Trung bình | `nopHandoff.service.js` mặc định `anchor_type = 'ANC-0'` trái Fail-Closed |
 
 Tổng cộng 29 gap được liệt kê trong [06](./06-DOCUMENTED-GAPS-AND-DISCONTINUITIES.md), mỗi gap có điểm cần kiểm tra ở Bước 2.
@@ -119,7 +120,7 @@ Tổng cộng 29 gap được liệt kê trong [06](./06-DOCUMENTED-GAPS-AND-DIS
 
 Tài liệu 07 tách rõ **(a) hiện trạng theo tài liệu nguồn** và **(b) yêu cầu chuẩn NOMP bắt buộc** (hợp đồng đích cho Bước 2).
 
-- **Máy trạng thái:** NOP (`DRAFT`, `SUBMITTED` / `CHO_DUYET`, `UNDER_REVIEW`, `NEEDS_REVISION` ↔ nộp lại, `DISPUTED`, `APPROVED`, `SOFT_REJECTED` sau 72h, `REOPEN`, `PERMANENT_REJECTED`, `CANCELLED`; 423 `ACCOUNT_NEEDS_REVISION`; `draft_version` / 409 `DRAFT_VERSION_CONFLICT`); MFO theo ba bộ trạng thái khác nhau của G-12 (BPMN 1.7, Doctrine 3.0, Core Lifecycle 2.0 + Amendment 1) với vòng lặp Cửa 1 và Cửa 2; `provisional_trees`. Ngữ nghĩa vòng lặp chuẩn NOMP: trình → trả lại (bút phê theo mục) → sửa & trình lại → duyệt lại → kết thúc, không ghi đè lịch sử vòng cũ.
+- **Máy trạng thái:** NOP (`DRAFT`, `SUBMITTED` / `CHO_DUYET`, `UNDER_REVIEW`, `NEEDS_REVISION` ↔ nộp lại, `DISPUTED`, `APPROVED`, `SOFT_REJECTED` sau 72h, `REOPEN`, `PERMANENT_REJECTED`, `CANCELLED`; 423 `ACCOUNT_NEEDS_REVISION`; `draft_version` / 409 `DRAFT_VERSION_CONFLICT`); MFO lấy chuẩn **6 trạng thái** (`DRAFT`, `PENDING`, `UNDER_REVIEW`, `NEEDS_REVISION`, `APPROVED`, `REJECTED`) + **3 cờ** (`plan_ok`, `result_submitted`, `result_ok`) làm chuẩn đối chiếu chính (G-12 đã quyết định) với vòng lặp Cửa 1 và Cửa 2; `provisional_trees`. Ngữ nghĩa vòng lặp chuẩn NOMP: trình → trả lại (bút phê theo mục) → sửa & trình lại → duyệt lại → kết thúc, không ghi đè lịch sử vòng cũ.
 - **Dữ liệu lịch sử:** NOP `revision_history[]` (`admin_section_notes`, `guest_section_replies`); MFO `init_scs` / `review_scs` / `review_rounds[]` / `current_attempt`; BPL `business_process_logs` với `attempt_no` và `correlation_id`; `audit_logs`.
 - **Ba hợp đồng UX/dữ liệu bắt buộc:** (1) ở mỗi vòng lặp, cả EU lẫn Admin xem được toàn bộ bút phê của các vòng trước; (2) EU phải phản hồi theo từng mục bút phê, không chỉ nhận xét chung (NOP đã bắt buộc theo AMEND-003 DELTA-12; MFO chưa có); (3) UI Admin / CLAN_ADMIN hiển thị lịch sử vòng, phản hồi từng mục của EU, khác biệt trước/sau và ngữ cảnh `user_member_links` / `profile_edit_grants` / `mfo_flow_id` / `granted_generation`.
 - **Elder Support ([07 Mục 3.4](./07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md)):** theo ACXD và SRPF bất biến 9, giao diện cần chữ lớn, tương phản cao, nút lớn, tiếng Việt dễ hiểu và đọc to được hướng dẫn, cảnh báo, lỗi. NOP dùng chữ body 17px, nút ≥ 52px, ô nhập ≥ 48px, có nút nghe hướng dẫn và nghe lại, cấm Toast tự tắt; MFO Screen Design V2.3 dùng chữ chính ≥ 16px, Card có nút [Nghe]; MFO FE Doctrine 2.1 dùng nút ≥ 48px. AI chỉ kiến nghị, con người quyết định. Khai hộ `CTX-03` chỉ mở cho EEU.
