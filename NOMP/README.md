@@ -28,6 +28,7 @@
 | 7 | [`07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md`](./07-DETAILED-BPM-AND-UI-DATA-REQUIREMENTS.md) | BPM chi tiết: máy trạng thái NOP / MFO (kể cả vòng lặp trình ↔ trả lại ↔ duyệt lại), mô hình dữ liệu lịch sử (bút phê theo mục, Process Log, phiên bản hồ sơ), yêu cầu UI/UX theo vai trò, Elder Support & Mobile-First (Mục 3.4), Fail-Closed khi thiếu lịch sử hoặc thiếu phản hồi theo mục | BA, BE, FE, QA, người review Bước 2 |
 | R1 | [`REPORTS/STEP2-GAPS-ANALYSIS-REPORT.md`](./REPORTS/STEP2-GAPS-ANALYSIS-REPORT.md) | **Bước 2 — Gaps Analysis Report:** Kiểm toán mã nguồn BE & FE của `cmcodes` (`main` @ `94079c1`) đối chiếu với Baseline NOMP (`G-01`, `G-02`, `G-03`, `G-12`, S0.1, Multi-Home, SRPF, Ledgers, Elder/Mobile-First) — 22 Gap (10 Cao, 8 Trung bình, 4 Thấp) | Kiến trúc sư, BE, FE, QA |
 | R2 | [`REPORTS/STEP2-IMPLEMENTATION-PLAN.md`](./REPORTS/STEP2-IMPLEMENTATION-PLAN.md) | **Bước 2 — Implementation Plan:** Lộ trình khắc phục 4 Pha (Phase 0 P0 → Phase 3 P3) kèm file mục tiêu, tiêu chí nghiệm thu và kiểm thử hồi quy | Tech Lead, BE, FE, QA |
+| R3 | [`REPORTS/STEP2-IMPLEMENTATION-REVIEW-REPORT.md`](./REPORTS/STEP2-IMPLEMENTATION-REVIEW-REPORT.md) | **Bước 2 — Implementation Review Report:** Rà soát lại việc triển khai trên `cmcodes` (`main` @ `c0aa98b`) theo 22 Gap — hoàn thành ~35%, chưa sẵn sàng deploy | Tech Lead, BE, FE, QA |
 
 ## 2. Hướng dẫn đọc
 
