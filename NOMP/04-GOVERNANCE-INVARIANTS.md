@@ -66,6 +66,35 @@ Mâu thuẫn về Gate 1 của CLAN_SETUP: xem Gap G-11.
 
 Các đặc tả NOP, MFO và handoff **không** nhắc S0.1 hay Tenant Context. Đây là ràng buộc nền tảng áp dụng cho mọi API NOP/MFO, cần kiểm tra ở Bước 2 (Gap G-21).
 
+### 3.2. Kiến trúc Multi-Home (Đa dòng họ) & Cô lập ngữ cảnh
+
+**Multi-Home** cho phép một tài khoản người dùng (`users`) thuộc **nhiều dòng họ (`tenants`)** cùng lúc và chuyển đổi ngữ cảnh làm việc tức thì mà không làm hỏng Prisma Client singleton và không rò dữ liệu chéo dòng họ (nguồn: `AMEND-RP-OP-2026-02 — Multi-Home Context Isolation` V1.2, `ARCH-SPEC-RBAC-REBAC-2026-V1.3`, `NOP-DA-001`, `NOP-IP-001`).
+
+1. **Mô hình dữ liệu & phân làn SSOT:**
+   ```text
+   users (1) ── (*) user_member_links (*) ── (1) tenants
+                        └── member_id → members (trong đúng tenant)
+   ```
+   - `users` chỉ làm **AuthN toàn cục** (truy vấn qua `basePrisma.users`, thuộc `GLOBAL_MODELS`, không inject `tenant_id`).
+   - `user_member_links` là **AuthZ SSOT** theo cặp `(user_id, tenant_id)`: quyết định `member_id`, `role_in_tenant`, `link_type`, `status` (`DA_DUYET` / `DRAFT`), `approved_ep_member_id`, `is_default`.
+   - **Cấm** dùng `users.tenant_id` hoặc `users.member_id` làm ngữ cảnh dòng họ đang làm việc (đó chỉ là home mặc định legacy; dùng nhầm gây lỗi 401 trên `/api/auth/me` và `/api/me/profile` khi chuyển sang dòng họ phụ).
+
+2. **Snapshot JWT & Chuyển ngữ cảnh (`switch-context`):**
+   - JWT mang snapshot phiên hiện hành: `userId`, `activeTenantId`, `activeMemberId`, `roleInTenant`, `linkType`, `activeLinkStatus`.
+   - Khi đổi dòng họ: `POST /api/auth/switch-context { targetTenantId }` → kiểm tra `user_member_links` trạng thái `DA_DUYET` bằng `basePrisma` → ký JWT mới.
+   - **Ràng buộc TTL:** JWT mới phải kế thừa `exp` của token gốc (hoặc trần 8h–12h), **không** reset `expiresIn: 24h` mỗi lần switch để tránh gia hạn phiên vô hạn.
+   - **Frontend:** Đổi vai trò cùng tenant dùng `navigate(path)`; đổi sang tenant khác dùng `switchContext(tenantId, path)` rồi `window.location.href = path` (cấm gọi `reload()` rồi `navigate()`).
+
+3. **Quan hệ với Tenant Isolation (S0.1), ALS & Heavy-Write Guard:**
+   - Mọi request đi qua `verifyToken` phải gắn ALS (`tenantContext.run` / `tenantStorage.run`) từ `activeTenantId` trong JWT; worker/job nền phải mang theo `activeTenantId` + `actorId` và chạy trong `runWithTenantContext`.
+   - Prisma Extension giữ nguyên quy tắc Fail-Closed (S0.1): không inject `tenant_id` vào `GLOBAL_MODELS` (`users`, `tenants`, `user_member_links`); `findUnique` lệch tenant trả `null` (404, cấm 403 tránh ID enumeration); mutate theo id dùng `updateMany`/`deleteMany({ id, tenant_id })` + đọc lại bản ghi; transaction nghiệp vụ đi qua `prisma.$transaction` / `withTransaction`, không đi qua `basePrisma.$transaction`.
+   - **Heavy-Write Guard:** Mọi thao tác ghi nặng (duyệt NOP, sửa/duyệt phả đồ MFO, quỹ, đổi role) bắt buộc tái kiểm `user_member_links` đang `DA_DUYET` ở DB (không chỉ tin JWT claims cũ sau khi quyền đã bị thu hồi).
+
+4. **Quan hệ với NOP và MFO:**
+   - **Trong NOP:** Hỗ trợ trực tiếp qua ngữ cảnh **`CTX-04 (MULTI_HOME_JOIN)`** — thành viên đã đăng nhập (EEU, nhánh `a` từ `HeaderSwitcher`) xin gia nhập thêm dòng họ khác, được miễn xác thực lại ở PR3-Gate và kiểm thử ở `UAT-06` (`NOP-DA-001`, `NOP-UXD-001`, `NOP-IP-001`). Khi Admin dòng họ đích `APPROVE`, hệ thống tạo/cập nhật bản ghi `user_member_links` tương ứng cho dòng họ đó (không ghi đè liên kết của các dòng họ cũ).
+   - **Trong MFO:** Mọi thao tác MFO (Cửa 1, Cửa 2, `provisional_trees`, `AuthorityScopeService`) chạy hoàn toàn trong ngữ cảnh `activeTenantId` của phiên hiện tại và tra quyền từ `user_member_links(user_id, activeTenantId)` + `member_offices`.
+   - **Điểm cần chốt ở Bước 2 (Gap G-27):** `BFA-MFO-Doctrine-v1.3.0` trước đây ghi *"Multi-home = không làm"*, trong khi NOP đã chuẩn hóa `CTX-04 MULTI_HOME_JOIN` và `AMEND-RP-OP-2026-02` đã định nghĩa cơ chế cô lập Multi-Home (trạng thái Draft chờ đóng băng). Bước 2 cần xác nhận code BE/FE của MFO và NOP Handoff đều đọc `activeTenantId` / `activeMemberId` từ JWT + `user_member_links`, không rơi về `users.tenant_id`.
+
 ## 4. Mã lỗi SSOT liên quan NOMP
 
 | Mã lỗi | HTTP (nếu nguồn nêu) | Ý nghĩa | Nguồn |

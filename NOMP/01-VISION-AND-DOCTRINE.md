@@ -66,6 +66,10 @@ Mục tiêu cửa hứng: tôn trọng frozen baseline của NOP; phân loại 6
 
 Ràng buộc cứng của Trưởng họ / Trưởng tộc tại Cửa 2 theo RBAC V1.3: "**Không ghi sổ lô `UN_EP` khi `resolvedAnchorMemberId == NULL`**" và `Maker != Checker`. Ràng buộc này mâu thuẫn với ngoại lệ ANC-0 của handoff V1.2 — xem Gap G-03.
 
+### 4.4. Multi-Home (Đa dòng họ)
+
+Một người dùng (`users`) có thể tham gia nhiều dòng họ (`tenants`) thông qua bảng `user_member_links` (`users 1 — * user_member_links * — 1 tenants`). Ngữ cảnh đang làm việc không lấy từ `users.tenant_id` / `users.member_id` mà lấy từ JWT claims (`activeTenantId`, `activeMemberId`, `roleInTenant`) gắn vào ALS cho mỗi request và đổi qua `POST /api/auth/switch-context`. Trong NOP, trường hợp thành viên EEU gia nhập thêm dòng họ khác được xử lý qua `CTX-04 (MULTI_HOME_JOIN)`. Xem đặc tả chi tiết, ràng buộc S0.1 / Heavy-Write Guard và xung đột với MFO Doctrine v1.3 (Gap G-27) tại [04-GOVERNANCE-INVARIANTS.md Mục 3.2](./04-GOVERNANCE-INVARIANTS.md#32-kiến-trúc-multi-home-đa-dòng-họ--cô-lập-ngữ-cảnh).
+
 ## 5. Các khối kiến trúc của NOMP
 
 ```mermaid
@@ -110,3 +114,4 @@ flowchart LR
 | EP / UN_EP | Entry Point trên Cây Chính / cụm chưa rõ điểm nối | E2E SPEC V2.3; FTDI 1.0.5 |
 | MX | Người được ủy quyền không chức danh | RBAC V1.3 |
 | Cửa 1 / Cửa 2 | Gate 1 thẩm định khung ý đồ / Gate 2 duyệt chi tiết và ghi sổ | BPMN 1.7 |
+| Multi-Home | Mô hình một tài khoản `users` liên kết nhiều dòng họ qua `user_member_links`, chuyển ngữ cảnh bằng `activeTenantId` | `AMEND-RP-OP-2026-02`; `NOP-DA-001` (`CTX-04`) |

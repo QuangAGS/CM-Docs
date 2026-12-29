@@ -86,6 +86,7 @@ ANC-0 sau Gate 2 là cụm nổi hợp lệ; CLAN_ADMIN gắn sau thủ công, t
 | Dual-gate | Cửa hứng không thay thế Gate 1/2; Maker ≠ Checker (403 `MAKER_CHECKER_VIOLATION`, hoặc một người giữ quyền thì `review_note` ≥ 10 và `self_approved: true`); dual-write `parentages` chỉ khi có quan hệ cha-con |
 | Fail-Closed | Cửa hứng từ chối ANC không hợp lệ; không fallback âm thầm; cycle detection; INV-01..08 của MFO; Single Active Case 429 |
 | Tenant | STRICT thiếu ALS và không `allowUnscoped` → throw S0.1 (G-21) |
+| Multi-Home | Một `users` thuộc nhiều `tenants` qua `user_member_links` (AuthZ SSOT); cấm dùng `users.tenant_id`/`users.member_id`; switch qua `activeTenantId` (kế thừa TTL), Heavy-Write Guard tái kiểm `DA_DUYET`; NOP hỗ trợ `CTX-04 MULTI_HOME_JOIN` (xem 04 Mục 3.2 & G-27) |
 | Idempotency | `correlation_id` / `op_case_id` (G-19); `rap_seed` tiêu thụ một lần |
 | Persistence | `mfo_flow_id` trong seed payload; `MFO_BOOTSTRAP_SEED`; `smp_staging_data`; ESAP prefill từ `onboarding_cases.metadata.spaf`; `created_by_member_id` |
 | Audit | Log handoff; `audit_logs`, `business_process_logs`; `correlationId` bắt buộc (CED v1.1.0); SRPF cho vòng revision |
