@@ -18,7 +18,7 @@ NOMP được đặt trong ngữ cảnh **Family Tree Doctrine (TFD / FTDI)**: C
 | NOP không chia hai bước | NOP là một chuỗi liền: LP (/auth) → PR1 → PR2 (Pre-NOP Triage → FTBD) → PR3 → PR4. `NOP-AMEND-001` dời bước tạo tài khoản/xác thực bot từ PR1 sang **PR3-Gate** nhưng không tách NOP thành hai tiến trình. | `NOP-BPA-001` Mục 2; `NOP-AMEND-001` v3.1.3 |
 | MFO phát triển độc lập trước | Các đặc tả MFO hợp nhất đầu-cuối (V2.1–V2.3, 01–05/12/2026) vẫn mô tả đầu vào là "RP/OP Onboarding" với hạt giống `rap_seed`. Cửa hứng riêng cho NOP chỉ được đặc tả ngày 26/12/2026. | `PLAN-MFO-2026-UNIFIED-E2E-SPEC-V2.1/V2.3`; `AMEND-MFO-2026-02-NOP-HANDOFF-GATE-Frozen` |
 
-> Bối cảnh review do người dùng nêu: "Tiến trình cũ NP/OP sẽ được thay thế bằng NOP sau UAT". Trong repo không có tài liệu nào dùng ký hiệu "NP/OP"; xem Gap G-20.
+> Bối cảnh review do người dùng nêu: "Tiến trình cũ NP&OP sẽ được thay thế bằng NOP sau UAT". Trong repo không có tài liệu nào dùng ký hiệu "NP&OP"; xem Gap G-20.
 
 ## 3. Vì sao cần cửa hứng (adapter) NOP → MFO
 

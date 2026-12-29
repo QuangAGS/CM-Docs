@@ -32,7 +32,7 @@ Mức độ:
 | G-17 | Trung bình | SPF "12 trường" | Danh sách 12 trường của DA-001 khác danh sách của ESAP |
 | G-18 | Thấp | "Sandbox" | NOP "DRAFT (Sandbox)" và RP/OP "Sandbox tenant 30 ngày" là hai khái niệm khác nhau |
 | G-19 | Trung bình | Khóa idempotency | Handoff dùng `op_case_id` (tên của OP cũ), không chỉ rõ trường của hồ sơ NOP |
-| G-20 | Thấp | NP/OP hay RP/OP | Repo chỉ dùng RP/OP; không có câu "thay thế sau UAT" |
+| G-20 | Thấp | NP&OP hay RP/OP | Repo chỉ dùng RP/OP; không có câu "thay thế sau UAT" |
 | G-21 | Trung bình | Tenant isolation S0.1 | Đặc tả NOP, MFO, handoff không nhắc Tenant Context / S0.1 |
 | G-22 | Thấp | NOP-HANDOVER-001 | Tiêu đề "12 CHỐT" nhưng chỉ liệt kê 8 mục |
 | G-23 | Thấp | Trạng thái handoff | "STATUS: Frozen" nhưng Mục 9 ghi "Freeze amendment sau khi UAT" |
@@ -167,7 +167,7 @@ NOP BPA: `user_member_links = DRAFT` (Sandbox). RP/OP baseline: Sandbox tenant 3
 
 Handoff 6.7 dùng `correlation_id` hoặc `op_case_id`. Không nói `op_case_id` tương ứng trường nào của hồ sơ NOP (`onboarding_cases.id`?). **Bước 2:** kiểm tra khóa chống trùng thực tế.
 
-### G-20 — NP/OP hay RP/OP (Thấp)
+### G-20 — NP&OP hay RP/OP (Thấp)
 
 Repo dùng "RP/OP" hoặc "RP&OP". `NOP-IP-001` Slice 5 chỉ nói gỡ dead-code RP/OP. FTDI 1.0.5 yêu cầu không phá vỡ RP/OP đã CLOSED. Không có tài liệu nói rõ thời điểm NOP thay thế RP/OP "sau UAT".
 

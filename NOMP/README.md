@@ -111,4 +111,4 @@ Cột "Commit" là commit gần nhất chạm vào file trên `main` tại thờ
 - Đã tìm toàn văn các từ khóa `NOP`, `ANC-0..4`, `ANC-ROOT`, `New Onboarding`, `S0.1`, `Fail-Closed`, `idempot`, `granted_generation`, `mfo_flow_id`, `lot_mode` trên mọi file `.md` và trên bản trích xuất văn bản của mọi file `.docx`.
 - Các file `.docx` có bản `.md` đi kèm đã được đối chiếu: nội dung `AMEND-MFO-2026-02-NOP-HANDOFF-GATE-Frozen`, `AMEND-MFO-2026-04-ESAP-STAGING-SCHEMA-FINAL-FROZEN`, `NOP-BPA-001`, `NOP-DA-001` khớp giữa `.md` và `.docx` (chỉ khác ký tự định dạng).
 - Các file `.docx` không có bản `.md` trong `BFA/MFO/` (ví dụ `MFO-DOCTRINE-3.0-20261013.docx`, `MFO-CORE-2.0-AMENDMENT2..5`) đã được trích xuất văn bản để đọc.
-- Không có tài liệu nào trong repo dùng ký hiệu "NP/OP"; tài liệu dùng "RP/OP" (Register Process / Onboarding Process) hoặc "RP&OP". Xem Gap G-20.
+- Không có tài liệu nào trong repo dùng ký hiệu "NP&OP"; tài liệu dùng "RP/OP" (Register Process / Onboarding Process) hoặc "RP&OP". Xem Gap G-20.

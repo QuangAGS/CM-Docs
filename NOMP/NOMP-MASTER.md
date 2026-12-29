@@ -16,7 +16,7 @@ Tài liệu này đọc độc lập được. Mỗi mục ghi nguồn và liên
 
 **NOMP = NOP + MFO Process**: chuỗi nghiệp vụ từ khi một người bắt đầu gia nhập dòng họ hoặc lập dòng họ mới bằng **NOP (New Onboarding Process)** đến khi dữ liệu phả hệ được thẩm định và ghi sổ qua **MFO (My Family Organization / 5L Pipeline)**, gồm điểm nối **cửa hứng NOP → MFO**.
 
-- **Tiến trình cũ:** RP/OP (Register Process / Onboarding Process). FTDI 1.0.5 ghi RP/OP đã CLOSED và yêu cầu không phá vỡ máy RP/OP đã hoàn thành. Repo không dùng ký hiệu "NP/OP" (G-20).
+- **Tiến trình cũ:** RP/OP (Register Process / Onboarding Process). FTDI 1.0.5 ghi RP/OP đã CLOSED và yêu cầu không phá vỡ máy RP/OP đã hoàn thành. Repo không dùng ký hiệu "NP&OP" (G-20).
 - **Tiến trình mới:** NOP v3.1.0-FINAL-FROZEN (14/12/2026), một chuỗi liền LP → PR1 → PR2 → PR3 → PR4, không chia hai bước. `NOP-IP-001` Slice 5 gỡ dead-code RP/OP.
 - **MFO phát triển độc lập trước:** đặc tả E2E V2.1–V2.3 vẫn mô tả đầu vào RP/OP với `rap_seed`. Cửa hứng cho NOP được đặc tả ngày 26/12/2026 trong `AMEND-MFO-2026-02-NOP-HANDOFF-GATE-Frozen` V1.2.
 - **Nền tảng Doctrine:** TFD Core (P-01 định danh ổn định, P-02 không suy diễn khi thiếu chứng cứ, P-04 nguồn gắn với mệnh đề, P-09 truy nguyên); FTDI 1.0.5 (`parentages` là nguồn sự thật, Source Tier 1–4, Cycle Detection Fail-Closed, advisory lock topology); RBAC-ReBAC V1.3 (4 tầng quyền).
